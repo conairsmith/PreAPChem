@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pre-AP Chemistry — Diagnostic Practice Midterm</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.48;
+    font-size: 15px;
+  }
+  /* Top sticky header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: #0f172a;
+    color: #fff;
+    border-bottom: 3px solid #3b82f6;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.18);
+  }
+  .topbar-title { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; }
+  .topbar-sub { font-size: 0.78rem; color: #94a3b8; }
+  .topbar-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+  }
+  .pill {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-btn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .pill-btn:hover { background: #1d4ed8; }
+  .pill-btn.secondary {
+    background: #334155;
+  }
+  .pill-btn.secondary:hover { background: #475569; }
+
+  /* Layout */
+  .layout {
+    max-width: 1260px;
+    margin: 18px auto 60px auto;
+    padding: 0 14px;
+    display: grid;
+    grid-template-columns: 255px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static !important; }
+  }
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+  }
+  .sidebar h3 {
+    margin: 0 0 8px 0;
+    font-size: 0.86rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+  }
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .nav-dot {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 5px 2px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    position: relative;
+  }
+  .nav-dot.answered {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+  }
+  .nav-dot.flagged::after {
+    content: "?";
+    position: absolute;
+    top: -4px;
+    right: -3px;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 9px;
+    width: 13px;
+    height: 13px;
+    line-height: 13px;
+    border-radius: 50%;
+    font-weight: 700;
+  }
+  .nav-dot.correct-dot {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+  .nav-dot.wrong-dot {
+    background: #ffe4e6;
+    border-color: #e11d48;
+    color: #881337;
+  }
+  .nav-lab-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .nav-lab-btn {
+    text-align: left;
+    padding: 6px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nav-lab-btn.answered { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
+
+  /* Cards & Banners */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+  }
+  .hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+  .hero-banner h1 { margin: 0 0 6px 0; font-size: 1.38rem; }
+  .hero-banner p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
+  .diag-notice {
+    background: var(--warn-soft);
+    border: 1px solid #fcd34d;
+    border-left: 5px solid #d97706;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    color: #78350f;
+  }
+  .student-form {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 640px) {
+    .student-form { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr !important; }
+    .draw-grid-3 { grid-template-columns: 1fr !important; }
+    .grid-2 { grid-template-columns: 1fr !important; }
+  }
+  label.field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.94rem;
+    color: var(--ink);
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+  textarea { resize: vertical; min-height: 76px; }
+
+  .ref-box {
+    background: #f8fafc;
+    border: 1.5px solid #94a3b8;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .ref-box h2 {
+    margin: 0 0 8px 0;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #1e293b;
+  }
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 6px 14px;
+    font-size: 0.9rem;
+  }
+  .formula-grid code {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 0.98rem;
+    background: #fff;
+    padding: 2px 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .section-hdr {
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin: 20px 0 12px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-hdr .badge {
+    background: #334155;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+  }
+
+  .q-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 15px 18px;
+    margin-bottom: 14px;
+    scroll-margin-top: 76px;
+  }
+  .q-card.flagged-card {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245,158,11,0.16);
+  }
+  .q-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .q-num-pill {
+    background: #0f172a;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+  .kc-tag {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .flag-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #475569;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .flag-btn.active {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .tv {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: #475569;
+    text-underline-offset: 2px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .svg-wrap {
+    text-align: center;
+    margin: 8px 0;
+    overflow-x: auto;
+  }
+
+  /* Radio / Option cards */
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .opt-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 11px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #f8fafc;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-item:hover { border-color: #93c5fd; background: #eff6ff; }
+  .opt-item input { margin-top: 3px; accent-color: var(--primary); }
+  .opt-item.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .opt-item.review-correct {
+    border-color: var(--success);
+    background: var(--success-soft);
+  }
+  .opt-item.review-wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  /* Tables */
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin: 6px 0;
+    background: #fff;
+  }
+  table.clean-table th, table.clean-table td {
+    border: 1px solid #94a3b8;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  table.clean-table th {
+    background: #e2e8f0;
+    font-weight: 700;
+  }
+
+  /* FRQ Subparts */
+  .frq-scenario-box {
+    background: #f8fafc;
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin-bottom: 12px;
+  }
+  .frq-part {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  .frq-part:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+  .draw-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .lewis-card-group {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px;
+    background: #f8fafc;
+  }
+  .lewis-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 5px 8px;
+    background: #fff;
+    margin-top: 6px;
+    cursor: pointer;
+  }
+  .lewis-opt.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+  .hyd-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  @media (max-width: 680px) { .hyd-grid { grid-template-columns: 1fr; } }
+
+  .feedback-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: var(--success-soft); border: 1px solid #86efac; color: #14532d; }
+  .feedback-box.partial { background: var(--warn-soft); border: 1px solid #fcd34d; color: #78350f; }
+  .feedback-box.miss { background: var(--danger-soft); border: 1px solid #fda4af; color: #881337; }
+
+  /* Submit & Report */
+  .submit-bar {
+    background: #0f172a;
+    color: #fff;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-primary {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: #15803d; }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-outline {
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  .btn-outline:hover { background: #f1f5f9; }
+
+  .report-panel {
+    display: none;
+    background: #fff;
+    border: 2px solid #1d4ed8;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 20px rgba(30,58,138,0.12);
+  }
+  .report-panel.show { display: block; }
+  .kc-bar-row {
+    display: grid;
+    grid-template-columns: 220px 1fr 70px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+  }
+  @media (max-width: 600px) {
+    .kc-bar-row { grid-template-columns: 1fr 60px; }
+    .kc-bar-track { grid-column: 1 / -1; }
+  }
+  .kc-bar-track {
+    height: 14px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .kc-bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.65);
+    z-index: 60;
+    padding: 20px;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 940px;
+    width: 100%;
+    padding: 18px 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+  }
+  .ptable-grid {
+    display: grid;
+    grid-template-columns: repeat(18, minmax(36px, 1fr));
+    gap: 3px;
+    overflow-x: auto;
+    padding: 6px 0;
+  }
+  .pt-cell {
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 3px 2px;
+    text-align: center;
+    font-size: 10px;
+    background: #f8fafc;
+    line-height: 1.15;
+  }
+  .pt-cell.metal { background: #eff6ff; }
+  .pt-cell.nonmetal { background: #fefce8; }
+  .pt-cell.noble { background: #f3e8ff; }
+  .pt-cell.metalloid { background: #ecfdf5; }
+  .pt-sym { font-weight: 700; font-size: 12px; display: block; }
+  .pt-empty { border: none; background: transparent; }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 70;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    display: none;
+  }
+  .toast.show { display: block; }
+  .small-note { font-size: 0.82rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="topbar-title">Pre-AP Chemistry &mdash; Diagnostic Practice Midterm</div>
+    <div class="topbar-sub">Units 1 &amp; 2 Review Check &bull; Mirrors Real Midterm Concepts (80 Points Total)</div>
+  </div>
+  <div class="topbar-stats">
+    <span class="pill" id="progressPill">0 / 35 Answered</span>
+    <span class="pill" id="timerPill">00:00</span>
+    <button class="pill-btn secondary" type="button" onclick="openPTable()">Periodic Table</button>
+    <button class="pill-btn secondary" type="button" onclick="toggleRefQuick()">Formulas</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <h3>Part 1 Navigator (MC)</h3>
+    <div class="nav-grid" id="mcNavGrid"></div>
+    <h3>Part 2 Lab Scenarios</h3>
+    <div class="nav-lab-list" id="labNavList"></div>
+    <div style="border-top:1px solid var(--border); padding-top:10px; font-size:0.78rem; color:var(--muted);">
+      <div><span style="display:inline-block;width:10px;height:10px;background:#dbeafe;border:1px solid #3b82f6;border-radius:2px;"></span> Answered</div>
+      <div style="margin-top:3px;"><span style="display:inline-block;width:12px;height:12px;background:#f59e0b;color:#fff;border-radius:50%;text-align:center;line-height:12px;font-size:9px;font-weight:700;">?</span> Marked Unsure</div>
+      <button class="btn-outline" type="button" style="width:100%; margin-top:10px; font-size:0.78rem;" onclick="resetExamProgress()">Reset My Answers</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <div class="hero-banner">
+      <h1>Semester 1 Diagnostic Practice Midterm</h1>
+      <p>Use this diagnostic practice test to check what you already know and find which Unit 1 &amp; Unit 2 concepts we should review before the real midterm exam.</p>
+    </div>
+
+    <div class="diag-notice">
+      <strong>How this works:</strong> Answer all 20 Multiple Choice questions and 3 Lab Scenarios on your own without notes first. Click <strong>"Unsure"</strong> on any question where you are guessing. When you click <strong>Submit Diagnostic Midterm</strong> at the bottom, your results are sent to Mr. Smith's tracker and you will see your full concept breakdown and explanations right away.
+    </div>
+
+    <!-- DIAGNOSTIC REPORT PANEL (hidden until submit) -->
+    <section class="report-panel" id="reportPanel">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; border-bottom:1.5px solid #cbd5e1; padding-bottom:12px; margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0; color:#1e3a8a;" id="reportHeadline">Diagnostic Results Ready</h2>
+          <div class="small-note" id="reportSubline"></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:1.5rem; font-weight:800; color:#0f172a;" id="reportBigScore">0 / 80</div>
+          <div class="small-note" id="reportVerifyCode"></div>
+        </div>
+      </div>
+
+      <div id="syncStatusBanner" style="padding:9px 12px; border-radius:8px; margin-bottom:14px; font-weight:600; font-size:0.9rem;"></div>
+
+      <h3 style="margin:0 0 10px 0; font-size:1rem;">Concept Mastery Breakdown (6 Key Concepts)</h3>
+      <div id="kcBarsContainer"></div>
+
+      <div id="priorityReviewBox" style="margin-top:12px; padding:11px 14px; border-radius:9px;"></div>
+
+      <div style="margin-top:14px;">
+        <label class="field-label" for="studentReflectionInput">Optional: Which concept still feels most confusing to you?</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="studentReflectionInput" placeholder="Example: Coulomb's Law with ion size, or Lewis structures..." style="flex:1; min-width:220px;" />
+          <button class="pill-btn" type="button" id="resendBtn" onclick="sendSubmissionToSheet(true)">Update / Re-send to Tracker</button>
+          <button class="btn-outline" type="button" onclick="copyReportSummary()">Copy Summary</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT INFO -->
+    <section class="card">
+      <div class="student-form">
+        <div>
+          <label class="field-label" for="studentName">Student First &amp; Last Name</label>
+          <input type="text" id="studentName" list="studentNameList" placeholder="Enter your name (e.g., Jimin Shim)" oninput="saveStudentMeta()" />
+          <datalist id="studentNameList">
+            <option value="Ayaan"></option>
+            <option value="Hamsini"></option>
+            <option value="Jake"></option>
+            <option value="Jaxx"></option>
+            <option value="Jimin"></option>
+            <option value="Joey"></option>
+            <option value="Joy"></option>
+            <option value="Kevin"></option>
+            <option value="Matthew"></option>
+            <option value="Min-jun"></option>
+            <option value="Nana"></option>
+            <option value="Neo"></option>
+            <option value="Sean"></option>
+            <option value="Tony"></option>
+            <option value="Yul"></option>
+            <option value="Yunhyuk"></option>
+            <option value="Yuto"></option>
+          </datalist>
+        </div>
+        <div>
+          <label class="field-label" for="studentSection">Class Section</label>
+          <select id="studentSection" onchange="saveStudentMeta()">
+            <option value="G9 Pre-AP Chemistry">G9 Pre-AP Chemistry</option>
+            <option value="G10 Pre-AP Chemistry">G10 Pre-AP Chemistry</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- REFERENCE FORMULAS -->
+    <section class="ref-box" id="refBox">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2>Reference Formulas &amp; Constants</h2>
+        <button class="btn-outline" type="button" style="padding:4px 10px; font-size:0.8rem;" onclick="openPTable()">Open Periodic Table</button>
+      </div>
+      <div class="formula-grid">
+        <div><strong>Density:</strong> <code>D = m / V</code></div>
+        <div><strong>Kelvin Temperature:</strong> <code>K = &deg;C + 273</code></div>
+        <div><strong>Heat Transfer:</strong> <code>q = m &middot; c &middot; &Delta;T</code> (<code>&Delta;T = T<sub>final</sub> &minus; T<sub>initial</sub></code>)</div>
+        <div><strong>Specific Heat of Water:</strong> <code>c<sub>water</sub> = 4.18 J/(g&middot;&deg;C)</code></div>
+        <div style="grid-column: 1 / -1;"><strong>Gas Laws:</strong> <code>P<sub>1</sub>V<sub>1</sub> = P<sub>2</sub>V<sub>2</sub></code> &nbsp;|&nbsp; <code>P<sub>1</sub>/T<sub>1</sub> = P<sub>2</sub>/T<sub>2</sub></code> &nbsp;|&nbsp; <code>V<sub>1</sub>/T<sub>1</sub> = V<sub>2</sub>/T<sub>2</sub></code> &nbsp;&nbsp;&bull;&nbsp;&nbsp; <strong>Coulomb's Law:</strong> <code>F &prop; (q<sub>1</sub> &middot; q<sub>2</sub>) / r<sup>2</sup></code></div>
+      </div>
+    </section>
+
+    <!-- PART 1 MULTIPLE CHOICE -->
+    <div class="section-hdr">
+      <span>PART 1: MULTIPLE CHOICE</span>
+      <span class="badge">20 Questions &times; 2 pts = 40 pts</span>
+    </div>
+    <div id="mcContainer"></div>
+
+    <!-- PART 2 LAB SCENARIOS -->
+    <div class="section-hdr">
+      <span>PART 2: LAB SCENARIO TASKS (FRQ)</span>
+      <span class="badge">3 Lab Scenarios = 40 pts</span>
+    </div>
+    <div id="frqContainer"></div>
+
+    <!-- SUBMIT BAR -->
+    <section class="submit-bar" id="submitBar">
+      <div>
+        <div style="font-weight:700; font-size:1.05rem;">Ready to Check Your Understanding?</div>
+        <div style="font-size:0.85rem; color:#cbd5e1;" id="submitReadinessText">Complete all questions, then submit to log your diagnostic results and review missed concepts.</div>
+      </div>
+      <button class="btn-primary" type="button" id="submitBtn" onclick="submitDiagnosticMidterm()">Submit Diagnostic Midterm</button>
+    </section>
+  </main>
+</div>
+
+<!-- PERIODIC TABLE MODAL -->
+<div class="modal-backdrop" id="ptableModal" onclick="if(event.target===this) closePTable()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div>
+        <h2 style="margin:0; font-size:1.1rem;">Periodic Table of the Elements (Reference)</h2>
+        <div class="small-note">Atomic Number &bull; Symbol &bull; Average Atomic Mass (Groups 1–18, Periods 1–5 shown for exam compounds)</div>
+      </div>
+      <button class="btn-outline" type="button" onclick="closePTable()">Close</button>
+    </div>
+    <div class="ptable-grid" id="ptableGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+// =========================================================================
+// 1. CONFIGURATION & DIAGNOSTIC METADATA
+// =========================================================================
+const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzRX-NOgNCJQOptua1X1LJkt92CPDNsTviQH8gtTisnCZCH1PVxf19VlRSZZ7RZ9sHhw/exec";
+const STORAGE_KEY = "preap_chem_midterm_practice_v1";
+
+const KEY_CONCEPTS = {
+  "KC1.1": { name: "KC 1.1: Particle Models & Density", maxPts: 4 },
+  "KC1.2": { name: "KC 1.2: Heat, Calorimetry & Phase Changes", maxPts: 15 },
+  "KC1.3": { name: "KC 1.3: Gas Laws & KMT", maxPts: 9 },
+  "KC2.1": { name: "KC 2.1: Mixtures, Partial Pressure & Separation", maxPts: 8 },
+  "KC2.2": { name: "KC 2.2: Lewis, VSEPR, Polarity & IMFs", maxPts: 24 },
+  "KC2.3": { name: "KC 2.3: Bonding Properties & Coulomb's Law", maxPts: 20 }
+};
+
+// =========================================================================
+// 2. INLINE SVGs FOR PART 1 MULTIPLE CHOICE (100% NON-DUPLICATE)
+// =========================================================================
+const SVG_Q1 = `
+<svg width="560" height="108" viewBox="0 0 560 108">
+  <defs>
+    <marker id="q1pArr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#0f172a"/>
+    </marker>
+  </defs>
+  <!-- Model 1: Pure Gas -->
+  <rect x="10" y="6" width="110" height="76" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="65" y="98" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Model 1</text>
+  <g fill="#475569" stroke="#0f172a" stroke-width="0.9">
+    <circle cx="32" cy="24" r="6.5"/><circle cx="92" cy="28" r="6.5"/><circle cx="48" cy="60" r="6.5"/><circle cx="88" cy="64" r="6.5"/>
+  </g>
+  <g stroke="#0f172a" stroke-width="1.3">
+    <line x1="38" y1="26" x2="58" y2="33" marker-end="url(#q1pArr)"/>
+    <line x1="86" y1="30" x2="68" y2="42" marker-end="url(#q1pArr)"/>
+    <line x1="48" y1="53" x2="36" y2="36" marker-end="url(#q1pArr)"/>
+    <line x1="82" y1="62" x2="64" y2="54" marker-end="url(#q1pArr)"/>
+  </g>
+  <!-- Model 2: Pure Solid Lattice -->
+  <rect x="150" y="6" width="110" height="76" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="205" y="98" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Model 2</text>
+  <g fill="#475569" stroke="#0f172a" stroke-width="0.8">
+    <circle cx="170" cy="22" r="7"/><circle cx="186" cy="22" r="7"/><circle cx="202" cy="22" r="7"/><circle cx="218" cy="22" r="7"/><circle cx="234" cy="22" r="7"/>
+    <circle cx="170" cy="38" r="7"/><circle cx="186" cy="38" r="7"/><circle cx="202" cy="38" r="7"/><circle cx="218" cy="38" r="7"/><circle cx="234" cy="38" r="7"/>
+    <circle cx="170" cy="54" r="7"/><circle cx="186" cy="54" r="7"/><circle cx="202" cy="54" r="7"/><circle cx="218" cy="54" r="7"/><circle cx="234" cy="54" r="7"/>
+    <circle cx="170" cy="70" r="7"/><circle cx="186" cy="70" r="7"/><circle cx="202" cy="70" r="7"/><circle cx="218" cy="70" r="7"/><circle cx="234" cy="70" r="7"/>
+  </g>
+  <!-- Model 3: Pure Liquid -->
+  <rect x="290" y="6" width="110" height="76" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="345" y="98" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Model 3</text>
+  <g fill="#475569" stroke="#0f172a" stroke-width="0.8">
+    <circle cx="304" cy="72" r="7"/><circle cx="320" cy="70" r="7"/><circle cx="335" cy="73" r="7"/><circle cx="351" cy="71" r="7"/><circle cx="367" cy="73" r="7"/><circle cx="384" cy="71" r="7"/>
+    <circle cx="308" cy="57" r="7"/><circle cx="325" cy="55" r="7"/><circle cx="341" cy="58" r="7"/><circle cx="357" cy="56" r="7"/><circle cx="374" cy="58" r="7"/><circle cx="388" cy="56" r="7"/>
+    <circle cx="314" cy="43" r="7"/><circle cx="332" cy="41" r="7"/><circle cx="349" cy="44" r="7"/><circle cx="366" cy="42" r="7"/><circle cx="382" cy="44" r="7"/>
+  </g>
+  <!-- Model 4: Mixture of two atoms -->
+  <rect x="430" y="6" width="110" height="76" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="485" y="98" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Model 4</text>
+  <g stroke="#0f172a" stroke-width="1">
+    <circle cx="452" cy="24" r="7" fill="#475569"/><circle cx="515" cy="60" r="7" fill="#475569"/>
+    <circle cx="498" cy="23" r="6" fill="#e2e8f0"/><circle cx="464" cy="62" r="6" fill="#e2e8f0"/><circle cx="485" cy="44" r="6" fill="#e2e8f0"/>
+  </g>
+</svg>`;
+
+const SVG_Q2 = `
+<svg width="270" height="182" viewBox="0 0 270 182">
+  <g stroke="#cbd5e1" stroke-width="0.8">
+    <line x1="48" y1="18" x2="232" y2="18"/>
+    <line x1="48" y1="50" x2="232" y2="50"/>
+    <line x1="48" y1="82" x2="232" y2="82"/>
+    <line x1="48" y1="114" x2="232" y2="114"/>
+    <line x1="94" y1="18" x2="94" y2="146"/>
+    <line x1="140" y1="18" x2="140" y2="146"/>
+    <line x1="186" y1="18" x2="186" y2="146"/>
+    <line x1="232" y1="18" x2="232" y2="146"/>
+  </g>
+  <line x1="48" y1="18" x2="48" y2="146" stroke="#0f172a" stroke-width="1.6"/>
+  <line x1="48" y1="146" x2="235" y2="146" stroke="#0f172a" stroke-width="1.6"/>
+  <g font-size="9.5" text-anchor="end" fill="#334155">
+    <text x="43" y="149">0</text><text x="43" y="117">15</text><text x="43" y="85">30</text><text x="43" y="53">45</text><text x="43" y="21">60</text>
+  </g>
+  <g font-size="9.5" text-anchor="middle" fill="#334155">
+    <text x="48" y="158">0</text><text x="94" y="158">5</text><text x="140" y="158">10</text><text x="186" y="158">15</text><text x="232" y="158">20</text>
+  </g>
+  <text x="140" y="174" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">Volume (mL)</text>
+  <text x="14" y="82" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a" transform="rotate(-90,14,82)">Mass (g)</text>
+  <!-- Liquid A: (0,0) to (20,60) -> (48,146) to (232,18), passes (10,30)->(140,82) -->
+  <line x1="48" y1="146" x2="232" y2="18" stroke="#0f172a" stroke-width="2.1"/>
+  <circle cx="140" cy="82" r="3.5" fill="#0f172a"/><circle cx="232" cy="18" r="3.5" fill="#0f172a"/>
+  <text x="174" y="42" font-size="9.5" font-weight="bold" fill="#0f172a">Liquid A</text>
+  <!-- Liquid B: (0,0) to (20,30) -> (48,146) to (232,82), passes (10,15)->(140,114) -->
+  <line x1="48" y1="146" x2="232" y2="82" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="5,3"/>
+  <circle cx="140" cy="114" r="3.5" fill="#1d4ed8"/><circle cx="232" cy="82" r="3.5" fill="#1d4ed8"/>
+  <text x="188" y="77" font-size="9.5" font-weight="bold" fill="#1d4ed8">Liquid B</text>
+  <!-- Liquid C: (0,0) to (20,16) -> (48,146) to (232,111.9) -->
+  <line x1="48" y1="146" x2="232" y2="111.9" stroke="#64748b" stroke-width="2"/>
+  <circle cx="232" cy="111.9" r="3.5" fill="#64748b"/>
+  <text x="188" y="132" font-size="9.5" font-weight="bold" fill="#475569">Liquid C</text>
+</svg>`;
+
+const SVG_COOLING_CURVE = `
+<svg width="410" height="170" viewBox="0 0 410 170">
+  <line x1="58" y1="14" x2="58" y2="140" stroke="#0f172a" stroke-width="1.6"/>
+  <line x1="58" y1="140" x2="385" y2="140" stroke="#0f172a" stroke-width="1.6"/>
+  <!-- Reference temps: 110 C at y=46, 40 C at y=102 -->
+  <line x1="58" y1="46" x2="108" y2="46" stroke="#94a3b8" stroke-dasharray="3,3"/>
+  <line x1="58" y1="102" x2="235" y2="102" stroke="#94a3b8" stroke-dasharray="3,3"/>
+  <text x="52" y="49" font-size="9.5" text-anchor="end" fill="#334155">110&deg;C</text>
+  <text x="52" y="105" font-size="9.5" text-anchor="end" fill="#334155">40&deg;C</text>
+  <text x="220" y="158" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">Cooling Time (minutes)</text>
+  <text x="15" y="78" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a" transform="rotate(-90,15,78)">Temperature (&deg;C)</text>
+  <polyline points="70,22 108,46 184,46 235,102 320,102 364,128" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+  <text x="95" y="29" font-size="11" font-weight="bold" fill="#0f172a">I</text>
+  <text x="146" y="40" font-size="11" font-weight="bold" fill="#0f172a">II</text>
+  <text x="216" y="70" font-size="11" font-weight="bold" fill="#0f172a">III</text>
+  <text x="277" y="96" font-size="11" font-weight="bold" fill="#0f172a">IV</text>
+  <text x="348" y="114" font-size="11" font-weight="bold" fill="#0f172a">V</text>
+</svg>`;
+
+const SVG_Q6 = `
+<svg width="248" height="108" viewBox="0 0 248 108">
+  <defs>
+    <marker id="q6Arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#0f172a"/>
+    </marker>
+  </defs>
+  <rect x="10" y="8" width="95" height="72" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+  <text x="57" y="96" font-size="10.5" font-weight="bold" text-anchor="middle">60&deg;C</text>
+  <circle cx="28" cy="24" r="4.5" fill="#1d4ed8"/><line x1="33" y1="26" x2="56" y2="35" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6Arr)"/>
+  <circle cx="88" cy="25" r="4.5" fill="#1d4ed8"/><line x1="83" y1="27" x2="62" y2="17" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6Arr)"/>
+  <circle cx="42" cy="66" r="4.5" fill="#1d4ed8"/><line x1="45" y1="61" x2="62" y2="41" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6Arr)"/>
+  <circle cx="85" cy="64" r="4.5" fill="#1d4ed8"/><line x1="80" y1="62" x2="58" y2="54" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6Arr)"/>
+  <text x="124" y="47" font-size="16" font-weight="bold" text-anchor="middle">&rarr;</text>
+  <rect x="142" y="8" width="95" height="72" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+  <text x="189" y="96" font-size="10.5" font-weight="bold" text-anchor="middle">5&deg;C</text>
+  <circle cx="162" cy="25" r="4.5" fill="#1d4ed8"/><line x1="167" y1="26" x2="177" y2="30" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6Arr)"/>
+  <circle cx="212" cy="28" r="4.5" fill="#1d4ed8"/><line x1="207" y1="28" x2="197" y2="23" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6Arr)"/>
+  <circle cx="180" cy="60" r="4.5" fill="#1d4ed8"/><line x1="183" y1="55" x2="189" y2="46" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6Arr)"/>
+  <circle cx="216" cy="64" r="4.5" fill="#1d4ed8"/><line x1="211" y1="62" x2="201" y2="57" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6Arr)"/>
+</svg>`;
+
+const SVG_Q7 = `
+<svg width="250" height="156" viewBox="0 0 250 156">
+  <g stroke="#cbd5e1" stroke-width="0.8">
+    <line x1="42" y1="16" x2="222" y2="16"/><line x1="42" y1="34" x2="222" y2="34"/>
+    <line x1="42" y1="52" x2="222" y2="52"/><line x1="42" y1="70" x2="222" y2="70"/>
+    <line x1="42" y1="88" x2="222" y2="88"/><line x1="42" y1="106" x2="222" y2="106"/>
+    <line x1="87" y1="16" x2="87" y2="124"/><line x1="132" y1="16" x2="132" y2="124"/>
+    <line x1="177" y1="16" x2="177" y2="124"/><line x1="222" y1="16" x2="222" y2="124"/>
+  </g>
+  <line x1="42" y1="16" x2="42" y2="124" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="42" y1="124" x2="225" y2="124" stroke="#0f172a" stroke-width="1.5"/>
+  <g font-size="9" text-anchor="end" fill="#334155">
+    <text x="37" y="127">0</text><text x="37" y="109">1</text><text x="37" y="91">2</text>
+    <text x="37" y="73">3</text><text x="37" y="55">4</text><text x="37" y="37">5</text><text x="37" y="19">6</text>
+  </g>
+  <g font-size="9" text-anchor="middle" fill="#334155">
+    <text x="42" y="136">0</text><text x="87" y="136">2</text><text x="132" y="136">4</text><text x="177" y="136">6</text><text x="222" y="136">8</text>
+  </g>
+  <text x="132" y="150" font-size="9.5" font-weight="bold" text-anchor="middle">Volume (L)</text>
+  <text x="13" y="72" font-size="9.5" font-weight="bold" text-anchor="middle" transform="rotate(-90,13,72)">Pressure (atm)</text>
+  <!-- PV=12: (2,6)->(87,16), (4,3)->(132,70), (6,2)->(177,88) -->
+  <path d="M 87 16 Q 108 52 132 70 T 177 88" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+  <circle cx="87" cy="16" r="3.8" fill="#0f172a"/>
+  <circle cx="132" cy="70" r="3.8" fill="#0f172a"/>
+  <circle cx="177" cy="88" r="3.8" fill="#0f172a"/>
+</svg>`;
+
+const SVG_Q8 = `
+<svg width="250" height="145" viewBox="0 0 250 145">
+  <g stroke="#cbd5e1" stroke-width="0.8">
+    <line x1="45" y1="15" x2="225" y2="15"/><line x1="45" y1="41" x2="225" y2="41"/>
+    <line x1="45" y1="67" x2="225" y2="67"/><line x1="45" y1="93" x2="225" y2="93"/>
+    <line x1="105" y1="15" x2="105" y2="117"/><line x1="165" y1="15" x2="165" y2="117"/>
+    <line x1="225" y1="15" x2="225" y2="117"/>
+  </g>
+  <!-- 0 C at x=105 -->
+  <line x1="105" y1="12" x2="105" y2="117" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="45" y1="117" x2="228" y2="117" stroke="#0f172a" stroke-width="1.5"/>
+  <g font-size="9" text-anchor="middle" fill="#334155">
+    <text x="45" y="128">-40</text><text x="105" y="128">0</text><text x="165" y="128">40</text><text x="225" y="128">80</text>
+  </g>
+  <text x="40" y="120" font-size="9" text-anchor="end">0 mL</text>
+  <text x="136" y="141" font-size="9.5" font-weight="bold" text-anchor="middle">Temperature (&deg;C)</text>
+  <text x="14" y="65" font-size="9.5" font-weight="bold" text-anchor="middle" transform="rotate(-90,14,65)">Volume (mL)</text>
+  <line x1="55" y1="66" x2="215" y2="28" stroke="#1d4ed8" stroke-width="2.2"/>
+  <circle cx="105" cy="54" r="3.6" fill="#0f172a"/>
+  <circle cx="165" cy="40" r="3.6" fill="#0f172a"/>
+</svg>`;
+
+const SVG_Q9 = `
+<svg width="240" height="108" viewBox="0 0 240 108">
+  <rect x="8" y="8" width="124" height="88" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+  <!-- 5 black Ar -->
+  <g fill="#1e293b">
+    <circle cx="28" cy="24" r="6"/><circle cx="72" cy="22" r="6"/><circle cx="110" cy="36" r="6"/>
+    <circle cx="44" cy="64" r="6"/><circle cx="96" cy="76" r="6"/>
+  </g>
+  <!-- 3 white O2 -->
+  <g fill="#fff" stroke="#0f172a" stroke-width="1.6">
+    <circle cx="54" cy="38" r="6"/><circle cx="28" cy="80" r="6"/><circle cx="74" cy="60" r="6"/>
+  </g>
+  <circle cx="154" cy="36" r="6" fill="#1e293b"/>
+  <text x="167" y="40" font-size="11">= Ar</text>
+  <circle cx="154" cy="64" r="6" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="167" y="68" font-size="11">= O<tspan dy="3" font-size="8">2</tspan></text>
+</svg>`;
+
+const SVG_Q10 = `
+<svg width="248" height="142" viewBox="0 0 248 142">
+  <rect x="20" y="8" width="208" height="116" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+  <line x1="20" y1="22" x2="228" y2="22" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="223" y="19" font-size="8.5" text-anchor="end" fill="#334155">Solvent front</text>
+  <line x1="20" y1="108" x2="228" y2="108" stroke="#1e293b" stroke-width="1.2"/>
+  <!-- Mixture M: matches P (y=88) and R (y=36) -->
+  <circle cx="52" cy="88" r="6" fill="#1d4ed8"/><circle cx="52" cy="36" r="6" fill="#1d4ed8"/>
+  <circle cx="104" cy="88" r="6" fill="#64748b"/>
+  <circle cx="152" cy="62" r="6" fill="#64748b"/>
+  <circle cx="200" cy="36" r="6" fill="#64748b"/>
+  <g font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">
+    <text x="52" y="136">Mix M</text><text x="104" y="136">Dye P</text><text x="152" y="136">Dye Q</text><text x="200" y="136">Dye R</text>
+  </g>
+</svg>`;
+
+const SVG_Q11 = `
+<svg width="540" height="94" viewBox="0 0 540 94">
+  <!-- Diagram X: NH3 -> N2 + H2 (Chemical) -->
+  <text x="130" y="14" font-size="11" font-weight="bold" text-anchor="middle">Diagram X</text>
+  <rect x="10" y="21" width="98" height="65" fill="#fff" stroke="#1e293b" stroke-width="1.3"/>
+  <g>
+    <circle cx="32" cy="66" r="5" fill="#334155"/><circle cx="26" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="38" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="32" cy="59" r="2.6" fill="#fff" stroke="#0f172a"/>
+    <circle cx="58" cy="64" r="5" fill="#334155"/><circle cx="52" cy="70" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="64" cy="70" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="58" cy="57" r="2.6" fill="#fff" stroke="#0f172a"/>
+    <circle cx="85" cy="66" r="5" fill="#334155"/><circle cx="79" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="91" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="85" cy="59" r="2.6" fill="#fff" stroke="#0f172a"/>
+  </g>
+  <text x="130" y="57" font-size="16" font-weight="bold" text-anchor="middle">&rarr;</text>
+  <rect x="152" y="21" width="98" height="65" fill="#fff" stroke="#1e293b" stroke-width="1.3"/>
+  <g>
+    <circle cx="176" cy="36" r="5" fill="#334155"/><circle cx="185" cy="36" r="5" fill="#334155"/>
+    <circle cx="216" cy="66" r="3" fill="#fff" stroke="#0f172a"/><circle cx="222" cy="66" r="3" fill="#fff" stroke="#0f172a"/>
+    <circle cx="174" cy="64" r="3" fill="#fff" stroke="#0f172a"/><circle cx="180" cy="64" r="3" fill="#fff" stroke="#0f172a"/>
+    <circle cx="214" cy="38" r="3" fill="#fff" stroke="#0f172a"/><circle cx="220" cy="38" r="3" fill="#fff" stroke="#0f172a"/>
+  </g>
+  <line x1="270" y1="8" x2="270" y2="88" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Diagram Y: NH3(l) -> NH3(g) (Physical) -->
+  <text x="410" y="14" font-size="11" font-weight="bold" text-anchor="middle">Diagram Y</text>
+  <rect x="290" y="21" width="98" height="65" fill="#fff" stroke="#1e293b" stroke-width="1.3"/>
+  <g>
+    <circle cx="312" cy="66" r="5" fill="#334155"/><circle cx="306" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="318" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="312" cy="59" r="2.6" fill="#fff" stroke="#0f172a"/>
+    <circle cx="338" cy="64" r="5" fill="#334155"/><circle cx="332" cy="70" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="344" cy="70" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="338" cy="57" r="2.6" fill="#fff" stroke="#0f172a"/>
+    <circle cx="365" cy="66" r="5" fill="#334155"/><circle cx="359" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="371" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="365" cy="59" r="2.6" fill="#fff" stroke="#0f172a"/>
+  </g>
+  <text x="410" y="57" font-size="16" font-weight="bold" text-anchor="middle">&rarr;</text>
+  <rect x="432" y="21" width="98" height="65" fill="#fff" stroke="#1e293b" stroke-width="1.3"/>
+  <g>
+    <circle cx="456" cy="36" r="5" fill="#334155"/><circle cx="450" cy="42" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="462" cy="42" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="456" cy="29" r="2.6" fill="#fff" stroke="#0f172a"/>
+    <circle cx="504" cy="40" r="5" fill="#334155"/><circle cx="498" cy="46" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="510" cy="46" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="504" cy="33" r="2.6" fill="#fff" stroke="#0f172a"/>
+    <circle cx="478" cy="68" r="5" fill="#334155"/><circle cx="472" cy="74" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="484" cy="74" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="478" cy="61" r="2.6" fill="#fff" stroke="#0f172a"/>
+  </g>
+</svg>`;
+
+const SVG_Q12 = `
+<svg width="160" height="86" viewBox="0 0 160 86">
+  <text x="80" y="45" font-size="15" font-weight="bold" text-anchor="middle">S</text>
+  <!-- 2 lone pairs on S -->
+  <circle cx="75" cy="24" r="2.2" fill="#0f172a"/><circle cx="85" cy="24" r="2.2" fill="#0f172a"/>
+  <circle cx="75" cy="61" r="2.2" fill="#0f172a"/><circle cx="85" cy="61" r="2.2" fill="#0f172a"/>
+  <line x1="68" y1="40" x2="46" y2="40" stroke="#0f172a" stroke-width="1.6"/>
+  <line x1="92" y1="40" x2="114" y2="40" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="36" y="45" font-size="14" font-weight="bold" text-anchor="middle">H</text>
+  <text x="124" y="45" font-size="14" font-weight="bold" text-anchor="middle">H</text>
+</svg>`;
+
+const SVG_Q13 = `
+<svg width="250" height="106" viewBox="0 0 250 106">
+  <!-- SiCl4 -->
+  <text x="56" y="54" font-size="13" font-weight="bold" text-anchor="middle">Si</text>
+  <line x1="56" y1="40" x2="56" y2="24" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="56" y1="58" x2="56" y2="74" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="45" y1="49" x2="29" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="67" y1="49" x2="83" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="56" y="19" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+  <text x="56" y="86" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+  <text x="20" y="53" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+  <text x="92" y="53" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+  <text x="56" y="102" font-size="9.5" font-weight="bold" text-anchor="middle">SiCl<tspan dy="2.5" font-size="7">4</tspan><tspan dy="-2.5"> (tetrahedral)</tspan></text>
+  <!-- PCl3 -->
+  <text x="184" y="46" font-size="13" font-weight="bold" text-anchor="middle">P</text>
+  <circle cx="180" cy="28" r="2" fill="#0f172a"/><circle cx="188" cy="28" r="2" fill="#0f172a"/>
+  <line x1="175" y1="49" x2="159" y2="62" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="184" y1="51" x2="184" y2="67" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="193" y1="49" x2="209" y2="62" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="152" y="73" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+  <text x="184" y="79" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+  <text x="216" y="73" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+  <text x="184" y="102" font-size="9.5" font-weight="bold" text-anchor="middle">PCl<tspan dy="2.5" font-size="7">3</tspan><tspan dy="-2.5"> (trig. pyra.)</tspan></text>
+</svg>`;
+
+const SVG_Q15 = `
+<svg width="248" height="148" viewBox="0 0 248 148">
+  <g stroke="#cbd5e1" stroke-width="0.8">
+    <line x1="42" y1="20" x2="228" y2="20"/><line x1="42" y1="45" x2="228" y2="45"/>
+    <line x1="42" y1="70" x2="228" y2="70"/><line x1="42" y1="95" x2="228" y2="95"/>
+  </g>
+  <line x1="42" y1="15" x2="42" y2="120" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="42" y1="120" x2="230" y2="120" stroke="#0f172a" stroke-width="1.5"/>
+  <g font-size="9" text-anchor="end" fill="#334155">
+    <text x="37" y="123">0</text><text x="37" y="98">5</text><text x="37" y="73">10</text><text x="37" y="48">15</text><text x="37" y="23">20</text>
+  </g>
+  <text x="13" y="68" font-size="9" font-weight="bold" text-anchor="middle" transform="rotate(-90,13,68)">Temp Drop (&deg;C)</text>
+  <!-- 5px per deg C: Hexane 16C=80px(y=40), Propanal 10C=50px(y=70), Propan-1-ol 3C=15px(y=105) -->
+  <rect x="58" y="40" width="36" height="80" fill="#93c5fd" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="76" y="36" font-size="9.5" font-weight="bold" text-anchor="middle">16&deg;C</text>
+  <text x="76" y="134" font-size="9" font-weight="bold" text-anchor="middle">Hexane</text>
+
+  <rect x="116" y="70" width="36" height="50" fill="#3b82f6" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="134" y="66" font-size="9.5" font-weight="bold" text-anchor="middle">10&deg;C</text>
+  <text x="134" y="134" font-size="9" font-weight="bold" text-anchor="middle">Propanal</text>
+
+  <rect x="174" y="105" width="36" height="15" fill="#1e3a8a" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="192" y="101" font-size="9.5" font-weight="bold" text-anchor="middle">3&deg;C</text>
+  <text x="192" y="134" font-size="9" font-weight="bold" text-anchor="middle">Propan-1-ol</text>
+</svg>`;
+
+const TBL_Q14 = `
+<table class="clean-table">
+  <tr><th>Formula</th><th>Molar Mass</th><th>Boiling Point</th></tr>
+  <tr><td>F<sub>2</sub></td><td>38 g/mol</td><td>&minus;188&deg;C</td></tr>
+  <tr><td>Cl<sub>2</sub></td><td>71 g/mol</td><td>&minus;34&deg;C</td></tr>
+  <tr><td>Br<sub>2</sub></td><td>160 g/mol</td><td>59&deg;C</td></tr>
+</table>`;
+
+const TBL_Q17 = `
+<table class="clean-table">
+  <tr><th colspan="2">Unknown Solid M Lab Data</th></tr>
+  <tr><td><strong>Melting Point</strong></td><td>660&deg;C</td></tr>
+  <tr><td><strong>Dissolves in Water?</strong></td><td>No</td></tr>
+  <tr><td><strong>Conducts as Solid?</strong></td><td>Yes</td></tr>
+  <tr><td><strong>Malleable (Bends)?</strong></td><td>Yes</td></tr>
+</table>`;
+
+const TBL_Q19 = `
+<table class="clean-table">
+  <tr><th>Compound</th><th>Ion Charges</th><th>Melting Point</th></tr>
+  <tr><td>KCl</td><td>+1 and &minus;1</td><td>770&deg;C</td></tr>
+  <tr><td>CaS</td><td>+2 and &minus;2</td><td>2525&deg;C</td></tr>
+</table>`;
+
+// =========================================================================
+// 3. PART 1 MULTIPLE CHOICE DATA (20 QUESTIONS, MIRRORING REAL EXAM)
+// =========================================================================
+const MC_QUESTIONS = [
+  {
+    id: "Q1", kc: "KC1.1", pts: 2,
+    prompt: 'Four particle models of matter at the same magnification are shown below. <span class="tv">Identify</span> which model shows a <strong>pure solid</strong> and <span class="tv">Select</span> the best description of its particles.',
+    visual: SVG_Q1, fullWidthVisual: true,
+    options: [
+      { k: "A", t: "Model 1 &mdash; particles are far apart and move freely at high speed." },
+      { k: "B", t: "Model 2 &mdash; particles are packed closely in fixed positions and only vibrate." },
+      { k: "C", t: "Model 3 &mdash; particles are close together, disordered, and slide past each other." },
+      { k: "D", t: "Model 4 &mdash; two different types of atoms mix evenly in the gas phase." }
+    ],
+    ans: "B",
+    explain: "Model 2 shows one kind of particle arranged in an ordered, tightly packed pattern (a pure solid). Solid particles vibrate in fixed positions."
+  },
+  {
+    id: "Q2", kc: "KC1.1", pts: 2,
+    prompt: 'A student measures the mass and volume of three pure liquids and plots the data. <span class="tv">Analyze</span> the graph to <span class="tv">Determine</span> the density of <strong>Liquid B</strong>.',
+    visual: SVG_Q2,
+    options: [
+      { k: "A", t: "0.67 g/mL" },
+      { k: "B", t: "0.80 g/mL" },
+      { k: "C", t: "1.5 g/mL" },
+      { k: "D", t: "3.0 g/mL" }
+    ],
+    ans: "C",
+    explain: "Using D = m / V on Liquid B's line: at V = 20 mL, mass = 30 g (or at V = 10 mL, mass = 15 g). Density = 30 g / 20 mL = 1.5 g/mL."
+  },
+  {
+    id: "Q3", kc: "KC1.2", pts: 2,
+    prompt: 'A 100 g block of hot iron at 80&deg;C (c = 0.45 J/(g&middot;&deg;C)) is placed into 100 g of cool water at 15&deg;C (c = 4.18 J/(g&middot;&deg;C)) inside an insulated cup. <span class="tv">Select</span> the statement that is true at thermal equilibrium.',
+    options: [
+      { k: "A", t: "Heat moves from the water to the iron, and the final temperature is 47.5&deg;C." },
+      { k: "B", t: "Heat moves from the iron to the water, and the final temperature is closer to 15&deg;C than 80&deg;C." },
+      { k: "C", t: "Heat moves from the iron to the water, and the final temperature is closer to 80&deg;C than 15&deg;C." },
+      { k: "D", t: "The final temperature stays at 80&deg;C because metals lose heat more slowly than water." }
+    ],
+    ans: "B",
+    explain: "Heat flows from hot (iron) to cold (water). Because water has a much higher specific heat (4.18 vs. 0.45), water absorbs the energy with a small temperature rise, so T_final is much closer to 15&deg;C."
+  },
+  {
+    id: "Q4", kc: "KC1.2", pts: 2,
+    prompt: '<strong>Use the cooling curve below (pure gas cooled at a constant rate).</strong> <span class="tv">Identify</span> the segments where average kinetic energy stays constant while potential energy decreases.',
+    visual: SVG_COOLING_CURVE, fullWidthVisual: true,
+    options: [
+      { k: "A", t: "Segments I and III" },
+      { k: "B", t: "Segments II and IV" },
+      { k: "C", t: "Segments I, III, and V" },
+      { k: "D", t: "Segments IV and V" }
+    ],
+    ans: "B",
+    explain: "On flat plateaus (II at 110&deg;C and IV at 40&deg;C), temperature is constant, so average kinetic energy stays constant while particles move closer and lose potential energy."
+  },
+  {
+    id: "Q5", kc: "KC1.2", pts: 2,
+    prompt: 'Look at the same cooling curve above. <span class="tv">Explain</span> what happens at the particle level during <strong>Segment II</strong> (110&deg;C) as heat leaves the substance.',
+    options: [
+      { k: "A", t: "Particles move slower and slower as temperature drops rapidly." },
+      { k: "B", t: "Covalent bonds form between separate atoms to make a new element." },
+      { k: "C", t: "Intermolecular attractions pull gas particles closer together into a liquid while average particle speed stays constant." },
+      { k: "D", t: "Particles break their attractions and spread farther apart into a gas." }
+    ],
+    ans: "C",
+    explain: "Segment II is condensation (gas &rarr; liquid) at a constant 110&deg;C. Removing heat lets intermolecular attractions pull particles closer together without slowing average particle speed."
+  },
+  {
+    id: "Q6", kc: "KC1.3", pts: 2,
+    prompt: 'A sealed, rigid glass flask containing neon gas is cooled from 60&deg;C to 5&deg;C. <span class="tv">Explain</span> why the gas pressure inside the flask decreases.',
+    visual: SVG_Q6,
+    options: [
+      { k: "A", t: "Some neon atoms disappear when the flask cools." },
+      { k: "B", t: "The neon atoms shrink into smaller radii so they weigh less." },
+      { k: "C", t: "The particles move slower and hit the flask walls less often and with less force." },
+      { k: "D", t: "The rigid glass flask expands and increases the volume." }
+    ],
+    ans: "C",
+    explain: "Lower temperature means lower average kinetic energy. Slower gas particles hit the fixed walls less frequently and with smaller impact force, lowering pressure."
+  },
+  {
+    id: "Q7", kc: "KC1.3", pts: 2,
+    prompt: 'A student lets a trapped gas expand in a cylinder at constant temperature and plots the Pressure vs. Volume graph. <span class="tv">Analyze</span> the graph to <span class="tv">Determine</span> the pressure when the volume increases from 2 L to 6 L.',
+    visual: SVG_Q7,
+    options: [
+      { k: "A", t: "2 atm" },
+      { k: "B", t: "3 atm" },
+      { k: "C", t: "4 atm" },
+      { k: "D", t: "6 atm" }
+    ],
+    ans: "A",
+    explain: "Reading the point at V = 6 L on the graph gives P = 2 atm (and by Boyle's Law, P1V1 = 6 &times; 2 = 12, so at V2 = 6 L, P2 = 12 / 6 = 2 atm)."
+  },
+  {
+    id: "Q8", kc: "KC1.3", pts: 2,
+    prompt: 'A student measures the volume of a flexible balloon at constant pressure across Celsius temperatures. <span class="tv">Explain</span> why the gas volume is <strong>not zero</strong> at 0&deg;C.',
+    visual: SVG_Q8,
+    options: [
+      { k: "A", t: "0&deg;C is 273 K, not absolute zero; gas particles still move and take up space." },
+      { k: "B", t: "Gas volume never depends on temperature." },
+      { k: "C", t: "Gas particles turn into solids with zero motion at 0&deg;C." },
+      { k: "D", t: "Pressure drops to zero at 0&deg;C so volume stays constant." }
+    ],
+    ans: "A",
+    explain: "Absolute zero is 0 K (&minus;273&deg;C), not 0&deg;C. At 0&deg;C (273 K), gas particles still have kinetic energy and collide with the balloon walls."
+  },
+  {
+    id: "Q9", kc: "KC2.1", pts: 2,
+    prompt: 'The container holds a mixture of argon (Ar) and oxygen (O<sub>2</sub>) gases at a total pressure of <strong>4.0 atm</strong>. <span class="tv">Calculate</span> the partial pressure of <strong>O<sub>2</sub></strong> gas.',
+    visual: SVG_Q9,
+    options: [
+      { k: "A", t: "0.38 atm" },
+      { k: "B", t: "1.5 atm" },
+      { k: "C", t: "2.5 atm" },
+      { k: "D", t: "4.0 atm" }
+    ],
+    ans: "B",
+    explain: "Count the particles in the box: 3 open O2 circles + 5 dark Ar circles = 8 particles total. P(O2) = (3 / 8) &times; 4.0 atm = 1.5 atm."
+  },
+  {
+    id: "Q10", kc: "KC2.1", pts: 2,
+    prompt: 'A student tests an unknown ink (<strong>Mix M</strong>) by paper chromatography using water (a polar solvent). <span class="tv">Analyze</span> the chromatogram to <span class="tv">Identify</span> which dyes are in Mix M and which dye is <strong>most polar</strong>.',
+    visual: SVG_Q10,
+    options: [
+      { k: "A", t: "Dyes P and Q; Dye P is most polar." },
+      { k: "B", t: "Dyes P and R; Dye P is most polar." },
+      { k: "C", t: "Dyes P and R; Dye R is most polar." },
+      { k: "D", t: "Dyes Q and R; Dye Q is most polar." }
+    ],
+    ans: "C",
+    explain: "Mix M has spots aligned with Dye P and Dye R. Dye R traveled highest with the polar water solvent, showing the strongest attraction to water (most polar)."
+  },
+  {
+    id: "Q11", kc: "KC2.1", pts: 2,
+    prompt: 'Two particle processes starting with liquid ammonia (NH<sub>3</sub>) are shown. <span class="tv">Identify</span> which diagram shows a <strong>physical change (evaporation)</strong> and <span class="tv">Select</span> the correct reason.',
+    visual: SVG_Q11, fullWidthVisual: true,
+    options: [
+      { k: "A", t: "Diagram X &mdash; liquid particles rearrange into N<sub>2</sub> and H<sub>2</sub> while keeping the same formula." },
+      { k: "B", t: "Diagram X &mdash; only intermolecular attractions are broken during evaporation." },
+      { k: "C", t: "Diagram Y &mdash; covalent N&ndash;H bonds inside each molecule break to form separate atoms." },
+      { k: "D", t: "Diagram Y &mdash; only intermolecular attractions between NH<sub>3</sub> molecules are overcome; the molecules stay intact." }
+    ],
+    ans: "D",
+    explain: "Evaporation is a physical change: NH3 molecules stay intact and simply separate from each other. Diagram X breaks covalent bonds to form new substances (chemical change)."
+  },
+  {
+    id: "Q12", kc: "KC2.2", pts: 2,
+    prompt: 'Look at the Lewis structure of hydrogen sulfide (H<sub>2</sub>S). <span class="tv">Identify</span> its 3D molecular shape.',
+    visual: SVG_Q12,
+    options: [
+      { k: "A", t: "Linear" },
+      { k: "B", t: "Bent" },
+      { k: "C", t: "Trigonal planar" },
+      { k: "D", t: "Tetrahedral" }
+    ],
+    ans: "B",
+    explain: "Sulfur has 4 electron domains (2 bonding domains + 2 lone pairs). The 2 lone pairs push the two S&ndash;H bonds together into a bent shape."
+  },
+  {
+    id: "Q13", kc: "KC2.2", pts: 2,
+    prompt: 'Both SiCl<sub>4</sub> and PCl<sub>3</sub> contain polar covalent bonds. <span class="tv">Explain</span> why <strong>SiCl<sub>4</sub></strong> is a <strong>nonpolar molecule</strong> overall while <strong>PCl<sub>3</sub></strong> is <strong>polar</strong>.',
+    visual: SVG_Q13,
+    options: [
+      { k: "A", t: "SiCl<sub>4</sub> has a symmetrical tetrahedral shape so its bond dipoles cancel out, while PCl<sub>3</sub> is asymmetrical." },
+      { k: "B", t: "Silicon has a higher electronegativity than chlorine." },
+      { k: "C", t: "PCl<sub>3</sub> has no lone pairs on phosphorus, making it asymmetrical." },
+      { k: "D", t: "SiCl<sub>4</sub> has ionic bonds while PCl<sub>3</sub> has covalent bonds." }
+    ],
+    ans: "A",
+    explain: "Even though each Si&ndash;Cl bond is polar, tetrahedral symmetry makes the four pulls cancel equally in 3D space. PCl3 has a lone pair making it trigonal pyramidal (asymmetrical), so dipoles do not cancel."
+  },
+  {
+    id: "Q14", kc: "KC2.2", pts: 2,
+    prompt: 'All three substances in the table are nonpolar halogens. <span class="tv">Explain</span> why <strong>Br<sub>2</sub></strong> has the highest boiling point.',
+    visual: TBL_Q14,
+    options: [
+      { k: "A", t: "Br<sub>2</sub> forms hydrogen bonds between its molecules." },
+      { k: "B", t: "Br<sub>2</sub> has stronger Br&ndash;Br covalent bonds that break during boiling." },
+      { k: "C", t: "Br<sub>2</sub> has more electrons and a larger electron cloud, creating stronger London dispersion forces." },
+      { k: "D", t: "Br<sub>2</sub> is an ionic lattice at room temperature." }
+    ],
+    ans: "C",
+    explain: "Among nonpolar molecules, more electrons / larger molar mass creates greater polarizability and stronger London dispersion forces (LDFs), raising the boiling point."
+  },
+  {
+    id: "Q15", kc: "KC2.2", pts: 2,
+    prompt: 'In an evaporation lab, a student wraps a thermometer in paper soaked with three liquids and records the temperature drop (&Delta;T) after 3 minutes. <span class="tv">Analyze</span> the graph to <span class="tv">Identify</span> which liquid has the <strong>weakest</strong> intermolecular forces.',
+    visual: SVG_Q15,
+    options: [
+      { k: "A", t: "Hexane, because weak IMFs allow molecules to evaporate fastest, causing the largest temperature drop." },
+      { k: "B", t: "Propanal, because its temperature drop is in the middle." },
+      { k: "C", t: "Propan-1-ol, because strong IMFs cause it to evaporate slowest and give the smallest drop." },
+      { k: "D", t: "All three liquids have equal IMFs because all three evaporate." }
+    ],
+    ans: "A",
+    explain: "Evaporation is endothermic (absorbs heat from the thermometer). Weakest IMFs = fastest evaporation = largest cooling drop (&Delta;T = 16&deg;C for hexane)."
+  },
+  {
+    id: "Q16", kc: "KC2.2", pts: 2,
+    prompt: 'Solid iodine (I<sub>2</sub>) barely dissolves in water (H<sub>2</sub>O), leaving dark crystals at the bottom, but dissolves completely in carbon tetrachloride (CCl<sub>4</sub>). <span class="tv">Select</span> the best explanation for this observation.',
+    options: [
+      { k: "A", t: "CCl<sub>4</sub> reacts chemically with iodine to create an ionic solid." },
+      { k: "B", t: "I<sub>2</sub> molecules form hydrogen bonds with CCl<sub>4</sub>." },
+      { k: "C", t: "Water has a lower boiling point than CCl<sub>4</sub>, so it cannot hold solid crystals." },
+      { k: "D", t: "Water molecules attract each other strongly and exclude nonpolar I<sub>2</sub>, while I<sub>2</sub> and CCl<sub>4</sub> mix through similar London dispersion forces." }
+    ],
+    ans: "D",
+    explain: "Polar water molecules attract each other via strong hydrogen bonding and push nonpolar I2 out. Nonpolar I2 and nonpolar CCl4 share comparable London dispersion forces, allowing mixing."
+  },
+  {
+    id: "Q17", kc: "KC2.3", pts: 2,
+    prompt: 'A student tests an unknown shiny solid (<strong>Solid M</strong>) in the lab and collects the data shown. <span class="tv">Identify</span> the bonding type in Solid M and <span class="tv">Explain</span> why it conducts electricity as a solid.',
+    visual: TBL_Q17,
+    options: [
+      { k: "A", t: "Ionic &mdash; ions can flow freely inside the rigid solid crystal." },
+      { k: "B", t: "Metallic &mdash; a sea of delocalized valence electrons moves freely through the solid." },
+      { k: "C", t: "Polar covalent &mdash; neutral molecules carry electric charge." },
+      { k: "D", t: "Nonpolar covalent &mdash; high melting point allows atoms to conduct." }
+    ],
+    ans: "B",
+    explain: "High melting point, insolubility, malleability, and solid-state electrical conductivity are the signature properties of metallic bonding (mobile sea of valence electrons)."
+  },
+  {
+    id: "Q18", kc: "KC2.3", pts: 2,
+    prompt: 'Magnesium forms an ion with a <strong>+2 charge</strong> (Mg<sup>2+</sup>) and nitrogen forms an ion with a <strong>&minus;3 charge</strong> (N<sup>3&minus;</sup>). <span class="tv">Determine</span> the chemical formula of the neutral ionic compound.',
+    options: [
+      { k: "A", t: "MgN" },
+      { k: "B", t: "Mg<sub>2</sub>N<sub>3</sub>" },
+      { k: "C", t: "Mg<sub>3</sub>N<sub>2</sub>" },
+      { k: "D", t: "MgN<sub>2</sub>" }
+    ],
+    ans: "C",
+    explain: "Total positive charge must cancel total negative charge: 3 &times; (+2) + 2 &times; (&minus;3) = +6 &minus; 6 = 0, giving Mg3N2."
+  },
+  {
+    id: "Q19", kc: "KC2.3", pts: 2,
+    prompt: 'KCl and CaS have similar distances between their ions, but very different melting points. Using Coulomb\'s Law, <span class="tv">Explain</span> why <strong>CaS</strong> has a much higher melting point than <strong>KCl</strong>.',
+    visual: TBL_Q19,
+    options: [
+      { k: "A", t: "CaS has larger ion charges (+2 and &minus;2), which creates stronger electrostatic attraction." },
+      { k: "B", t: "CaS is a covalent network solid instead of an ionic compound." },
+      { k: "C", t: "KCl has smaller charges (+1 and &minus;1), so it attracts ions more strongly." },
+      { k: "D", t: "Calcium and sulfur share electrons equally in molecules." }
+    ],
+    ans: "A",
+    explain: "By Coulomb's Law F &prop; (q1&middot;q2)/r&sup2;, larger ion charges (+2 and &minus;2 vs. +1 and &minus;1) increase the numerator fourfold, producing much stronger attractions and a much higher melting point."
+  },
+  {
+    id: "Q20", kc: "KC2.3", pts: 2,
+    prompt: 'Look at three ionic oxides: <strong>MgO</strong>, <strong>CaO</strong>, and <strong>SrO</strong>. Use the periodic table and <span class="tv">Apply</span> Coulomb\'s Law to <span class="tv">Determine</span> which compound has the <strong>lowest</strong> melting point.',
+    options: [
+      { k: "A", t: "MgO, because Mg<sup>2+</sup> has the smallest mass." },
+      { k: "B", t: "CaO, because calcium is in the middle of Group 2." },
+      { k: "C", t: "All three have the exact same melting point because all charges are +2 and &minus;2." },
+      { k: "D", t: "SrO, because Sr<sup>2+</sup> is the largest ion, so the distance (<em>r</em>) between ions is greatest and attraction is weakest." }
+    ],
+    ans: "D",
+    explain: "Moving down Group 2 (Mg &rarr; Ca &rarr; Sr), ionic radius increases. Sr2+ is largest, making distance r largest in SrO and electrostatic attraction F weakest (lowest melting point)."
+  }
+];
+
+// =========================================================================
+// 4. PART 2 LAB SCENARIOS SVGS (LEWIS & HYDRATION CHOICES)
+// =========================================================================
+function lewisCS2Opt(type) {
+  // Correct (A): S=C=S with 2 LP on each S, 0 LP on C
+  // B: S-C-S single bonds with 3 LP on each S, 0 LP on C (incomplete octet)
+  // C: S=C=S with lone pairs on C too
+  // D: S≡C-S triple + single
+  if (type === "A") {
+    return `<svg width="142" height="44" viewBox="0 0 142 44">
+      <text x="32" y="27" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+      <circle cx="18" cy="18" r="1.8"/><circle cx="18" cy="26" r="1.8"/>
+      <circle cx="28" cy="11" r="1.8"/><circle cx="36" cy="11" r="1.8"/>
+      <line x1="41" y1="20" x2="60" y2="20" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="41" y1="25" x2="60" y2="25" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="71" y="27" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+      <line x1="82" y1="20" x2="101" y2="20" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="82" y1="25" x2="101" y2="25" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="110" y="27" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+      <circle cx="124" cy="18" r="1.8"/><circle cx="124" cy="26" r="1.8"/>
+      <circle cx="106" cy="11" r="1.8"/><circle cx="114" cy="11" r="1.8"/>
+    </svg>`;
+  }
+  if (type === "B") {
+    return `<svg width="142" height="44" viewBox="0 0 142 44">
+      <text x="32" y="27" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+      <circle cx="18" cy="18" r="1.8"/><circle cx="18" cy="26" r="1.8"/>
+      <circle cx="28" cy="11" r="1.8"/><circle cx="36" cy="11" r="1.8"/>
+      <circle cx="28" cy="34" r="1.8"/><circle cx="36" cy="34" r="1.8"/>
+      <line x1="41" y1="22" x2="60" y2="22" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="71" y="27" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+      <line x1="82" y1="22" x2="101" y2="22" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="110" y="27" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+      <circle cx="124" cy="18" r="1.8"/><circle cx="124" cy="26" r="1.8"/>
+      <circle cx="106" cy="11" r="1.8"/><circle cx="114" cy="11" r="1.8"/>
+      <circle cx="106" cy="34" r="1.8"/><circle cx="114" cy="34" r="1.8"/>
+    </svg>`;
+  }
+  if (type === "C") {
+    return `<svg width="142" height="44" viewBox="0 0 142 44">
+      <text x="32" y="27" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+      <circle cx="18" cy="18" r="1.8"/><circle cx="18" cy="26" r="1.8"/>
+      <line x1="41" y1="20" x2="60" y2="20" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="41" y1="25" x2="60" y2="25" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="71" y="27" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+      <circle cx="67" cy="11" r="1.8"/><circle cx="75" cy="11" r="1.8"/>
+      <line x1="82" y1="20" x2="101" y2="20" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="82" y1="25" x2="101" y2="25" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="110" y="27" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+      <circle cx="124" cy="18" r="1.8"/><circle cx="124" cy="26" r="1.8"/>
+    </svg>`;
+  }
+  return `<svg width="142" height="44" viewBox="0 0 142 44">
+    <text x="32" y="27" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+    <circle cx="18" cy="18" r="1.8"/><circle cx="18" cy="26" r="1.8"/>
+    <line x1="41" y1="18" x2="60" y2="18" stroke="#0f172a" stroke-width="1.4"/>
+    <line x1="41" y1="22.5" x2="60" y2="22.5" stroke="#0f172a" stroke-width="1.4"/>
+    <line x1="41" y1="27" x2="60" y2="27" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="71" y="27" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+    <line x1="82" y1="22.5" x2="101" y2="22.5" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="110" y="27" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+    <circle cx="124" cy="18" r="1.8"/><circle cx="124" cy="26" r="1.8"/>
+    <circle cx="106" cy="11" r="1.8"/><circle cx="114" cy="11" r="1.8"/>
+  </svg>`;
+}
+
+function lewisNF3Opt(type) {
+  // Correct (C): 1 LP on N, 3 single bonds to F, 3 LPs on each F
+  if (type === "A") {
+    // Missing LP on N
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="34" font-size="13" font-weight="bold" text-anchor="middle">N</text>
+      <line x1="58" y1="30" x2="38" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="78" y1="30" x2="98" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="68" y1="39" x2="68" y2="51" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="29" y="34" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <text x="107" y="34" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <text x="68" y="63" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <circle cx="16" cy="26" r="1.6"/><circle cx="16" cy="33" r="1.6"/>
+      <circle cx="120" cy="26" r="1.6"/><circle cx="120" cy="33" r="1.6"/>
+    </svg>`;
+  }
+  if (type === "B") {
+    // Double bond to top/side F
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="34" font-size="13" font-weight="bold" text-anchor="middle">N</text>
+      <circle cx="64" cy="16" r="1.8"/><circle cx="72" cy="16" r="1.8"/>
+      <line x1="58" y1="28" x2="38" y2="28" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="58" y1="32" x2="38" y2="32" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="78" y1="30" x2="98" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="68" y1="39" x2="68" y2="51" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="29" y="34" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <text x="107" y="34" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <text x="68" y="63" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <circle cx="25" cy="18" r="1.6"/><circle cx="33" cy="18" r="1.6"/>
+      <circle cx="25" cy="40" r="1.6"/><circle cx="33" cy="40" r="1.6"/>
+      <circle cx="118" cy="26" r="1.6"/><circle cx="118" cy="33" r="1.6"/>
+    </svg>`;
+  }
+  if (type === "C") {
+    // Correct NF3
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="34" font-size="13" font-weight="bold" text-anchor="middle">N</text>
+      <circle cx="64" cy="15" r="1.8"/><circle cx="72" cy="15" r="1.8"/>
+      <line x1="58" y1="30" x2="38" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="78" y1="30" x2="98" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="68" y1="39" x2="68" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="29" y="34" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <text x="107" y="34" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <text x="68" y="61" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <!-- Left F 3 LPs -->
+      <circle cx="17" cy="26" r="1.5"/><circle cx="17" cy="33" r="1.5"/>
+      <circle cx="25" cy="18" r="1.5"/><circle cx="32" cy="18" r="1.5"/>
+      <circle cx="25" cy="40" r="1.5"/><circle cx="32" cy="40" r="1.5"/>
+      <!-- Right F 3 LPs -->
+      <circle cx="119" cy="26" r="1.5"/><circle cx="119" cy="33" r="1.5"/>
+      <circle cx="104" cy="18" r="1.5"/><circle cx="111" cy="18" r="1.5"/>
+      <circle cx="104" cy="40" r="1.5"/><circle cx="111" cy="40" r="1.5"/>
+      <!-- Bottom F 3 LPs -->
+      <circle cx="56" cy="54" r="1.5"/><circle cx="56" cy="60" r="1.5"/>
+      <circle cx="80" cy="54" r="1.5"/><circle cx="80" cy="60" r="1.5"/>
+      <circle cx="64" cy="66" r="1.5"/><circle cx="72" cy="66" r="1.5"/>
+    </svg>`;
+  }
+  return `<svg width="136" height="68" viewBox="0 0 136 68">
+    <text x="68" y="34" font-size="13" font-weight="bold" text-anchor="middle">N</text>
+    <circle cx="64" cy="15" r="1.8"/><circle cx="72" cy="15" r="1.8"/>
+    <circle cx="59" cy="20" r="1.8"/><circle cx="77" cy="20" r="1.8"/>
+    <line x1="58" y1="30" x2="38" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+    <line x1="78" y1="30" x2="98" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+    <line x1="68" y1="39" x2="68" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="29" y="34" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+    <text x="107" y="34" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+    <text x="68" y="61" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+  </svg>`;
+}
+
+function lewisOF2Opt(type) {
+  // Correct (B): F-O-F single bonds, 2 LPs on O, 3 LPs on each F
+  if (type === "A") {
+    // Only 1 LP on O
+    return `<svg width="138" height="52" viewBox="0 0 138 52">
+      <text x="28" y="30" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <line x1="38" y1="26" x2="58" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="69" y="30" font-size="13" font-weight="bold" text-anchor="middle">O</text>
+      <circle cx="65" cy="13" r="1.8"/><circle cx="73" cy="13" r="1.8"/>
+      <line x1="80" y1="26" x2="100" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="110" y="30" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <circle cx="16" cy="22" r="1.5"/><circle cx="16" cy="29" r="1.5"/>
+      <circle cx="122" cy="22" r="1.5"/><circle cx="122" cy="29" r="1.5"/>
+    </svg>`;
+  }
+  if (type === "B") {
+    // Correct OF2
+    return `<svg width="138" height="52" viewBox="0 0 138 52">
+      <text x="28" y="30" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <line x1="38" y1="26" x2="58" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="69" y="30" font-size="13" font-weight="bold" text-anchor="middle">O</text>
+      <circle cx="65" cy="13" r="1.8"/><circle cx="73" cy="13" r="1.8"/>
+      <circle cx="65" cy="39" r="1.8"/><circle cx="73" cy="39" r="1.8"/>
+      <line x1="80" y1="26" x2="100" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="110" y="30" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <!-- Left F 3 LPs -->
+      <circle cx="16" cy="22" r="1.5"/><circle cx="16" cy="29" r="1.5"/>
+      <circle cx="24" cy="14" r="1.5"/><circle cx="31" cy="14" r="1.5"/>
+      <circle cx="24" cy="37" r="1.5"/><circle cx="31" cy="37" r="1.5"/>
+      <!-- Right F 3 LPs -->
+      <circle cx="122" cy="22" r="1.5"/><circle cx="122" cy="29" r="1.5"/>
+      <circle cx="107" cy="14" r="1.5"/><circle cx="114" cy="14" r="1.5"/>
+      <circle cx="107" cy="37" r="1.5"/><circle cx="114" cy="37" r="1.5"/>
+    </svg>`;
+  }
+  if (type === "C") {
+    // Double bonds F=O=F
+    return `<svg width="138" height="52" viewBox="0 0 138 52">
+      <text x="28" y="30" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <line x1="38" y1="24" x2="58" y2="24" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="38" y1="29" x2="58" y2="29" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="69" y="30" font-size="13" font-weight="bold" text-anchor="middle">O</text>
+      <line x1="80" y1="24" x2="100" y2="24" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="80" y1="29" x2="100" y2="29" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="110" y="30" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+      <circle cx="24" cy="14" r="1.5"/><circle cx="31" cy="14" r="1.5"/>
+      <circle cx="24" cy="37" r="1.5"/><circle cx="31" cy="37" r="1.5"/>
+      <circle cx="107" cy="14" r="1.5"/><circle cx="114" cy="14" r="1.5"/>
+      <circle cx="107" cy="37" r="1.5"/><circle cx="114" cy="37" r="1.5"/>
+    </svg>`;
+  }
+  return `<svg width="138" height="52" viewBox="0 0 138 52">
+    <text x="28" y="30" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+    <line x1="38" y1="26" x2="58" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="69" y="30" font-size="13" font-weight="bold" text-anchor="middle">O</text>
+    <circle cx="65" cy="13" r="1.8"/><circle cx="73" cy="13" r="1.8"/>
+    <circle cx="65" cy="39" r="1.8"/><circle cx="73" cy="39" r="1.8"/>
+    <line x1="80" y1="26" x2="100" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="110" y="30" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+  </svg>`;
+}
+
+const SVG_PROPANE_ETHANOL_TBL = `
+<table class="clean-table">
+  <tr><th>Compound</th><th>Molar Mass</th><th>Structure</th></tr>
+  <tr>
+    <td><strong>Propane</strong><br>C<sub>3</sub>H<sub>8</sub></td>
+    <td>44 g/mol</td>
+    <td>
+      <svg width="128" height="58" viewBox="0 0 128 58">
+        <text x="16" y="33" font-size="10">H</text><line x1="24" y1="29" x2="36" y2="29" stroke="#000"/>
+        <text x="38" y="33" font-size="10" font-weight="bold">C</text><line x1="46" y1="29" x2="60" y2="29" stroke="#000"/>
+        <text x="62" y="33" font-size="10" font-weight="bold">C</text><line x1="70" y1="29" x2="84" y2="29" stroke="#000"/>
+        <text x="86" y="33" font-size="10" font-weight="bold">C</text><line x1="94" y1="29" x2="106" y2="29" stroke="#000"/>
+        <text x="108" y="33" font-size="10">H</text>
+        <line x1="41" y1="22" x2="41" y2="14" stroke="#000"/><text x="38" y="12" font-size="9">H</text>
+        <line x1="65" y1="22" x2="65" y2="14" stroke="#000"/><text x="62" y="12" font-size="9">H</text>
+        <line x1="89" y1="22" x2="89" y2="14" stroke="#000"/><text x="86" y="12" font-size="9">H</text>
+        <line x1="41" y1="36" x2="41" y2="44" stroke="#000"/><text x="38" y="54" font-size="9">H</text>
+        <line x1="65" y1="36" x2="65" y2="44" stroke="#000"/><text x="62" y="54" font-size="9">H</text>
+        <line x1="89" y1="36" x2="89" y2="44" stroke="#000"/><text x="86" y="54" font-size="9">H</text>
+      </svg>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Ethanol</strong><br>C<sub>2</sub>H<sub>5</sub>OH</td>
+    <td>46 g/mol</td>
+    <td>
+      <svg width="128" height="58" viewBox="0 0 128 58">
+        <text x="16" y="33" font-size="10">H</text><line x1="24" y1="29" x2="36" y2="29" stroke="#000"/>
+        <text x="38" y="33" font-size="10" font-weight="bold">C</text><line x1="46" y1="29" x2="62" y2="29" stroke="#000"/>
+        <text x="64" y="33" font-size="10" font-weight="bold">C</text><line x1="72" y1="29" x2="86" y2="29" stroke="#000"/>
+        <text x="88" y="33" font-size="10" font-weight="bold">O</text><line x1="97" y1="29" x2="108" y2="29" stroke="#000"/>
+        <text x="110" y="33" font-size="10" font-weight="bold">H</text>
+        <line x1="41" y1="22" x2="41" y2="14" stroke="#000"/><text x="38" y="12" font-size="9">H</text>
+        <line x1="67" y1="22" x2="67" y2="14" stroke="#000"/><text x="64" y="12" font-size="9">H</text>
+        <line x1="41" y1="36" x2="41" y2="44" stroke="#000"/><text x="38" y="54" font-size="9">H</text>
+        <line x1="67" y1="36" x2="67" y2="44" stroke="#000"/><text x="64" y="54" font-size="9">H</text>
+      </svg>
+    </td>
+  </tr>
+</table>`;
+
+const SVG_TEST_TUBE = `
+<svg width="175" height="110" viewBox="0 0 175 110">
+  <path d="M24,10 L24,80 A18,18 0 0,0 60,80 L60,10" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+  <rect x="25" y="24" width="34" height="31" fill="#fef9c3"/>
+  <path d="M25,55 L59,55 L59,80 A17,17 0 0,1 25,80 Z" fill="#dbeafe"/>
+  <line x1="24" y1="55" x2="60" y2="55" stroke="#0f172a" stroke-width="1.3"/>
+  <line x1="60" y1="39" x2="76" y2="39" stroke="#334155"/>
+  <text x="80" y="37" font-size="9.5" font-weight="bold">Hexane</text>
+  <text x="80" y="48" font-size="8.5" fill="#475569">(C<tspan dy="2" font-size="6.5">6</tspan><tspan dy="-2">H</tspan><tspan dy="2" font-size="6.5">14</tspan><tspan dy="-2">, top)</tspan></text>
+  <line x1="60" y1="76" x2="76" y2="76" stroke="#334155"/>
+  <text x="80" y="74" font-size="9.5" font-weight="bold">Water</text>
+  <text x="80" y="85" font-size="8.5" fill="#475569">(H<tspan dy="2" font-size="6.5">2</tspan><tspan dy="-2">O, bottom)</tspan></text>
+</svg>`;
+
+// Hydration diagrams for Lab 3(c)
+// Helper mini water molecule rotated
+function miniWater(cx, cy, deg) {
+  return `<g transform="translate(${cx},${cy}) rotate(${deg})">
+    <circle cx="0" cy="0" r="5" fill="#334155"/>
+    <circle cx="-5.5" cy="5.5" r="2.7" fill="#fff" stroke="#0f172a" stroke-width="1"/>
+    <circle cx="5.5" cy="5.5" r="2.7" fill="#fff" stroke="#0f172a" stroke-width="1"/>
+  </g>`;
+}
+const SVG_HYDRATION_OPTS = {
+  A: `<svg width="215" height="92" viewBox="0 0 215 92">
+    <rect x="4" y="4" width="207" height="84" rx="5" fill="#fff" stroke="#cbd5e1"/>
+    <!-- Neutral paired units, no charges -->
+    <circle cx="52" cy="46" r="10" fill="#94a3b8" stroke="#0f172a"/>
+    <circle cx="71" cy="46" r="10" fill="#e2e8f0" stroke="#0f172a"/>
+    <circle cx="144" cy="46" r="10" fill="#94a3b8" stroke="#0f172a"/>
+    <circle cx="163" cy="46" r="10" fill="#e2e8f0" stroke="#0f172a"/>
+    ${miniWater(24,20,30)} ${miniWater(104,22,-40)} ${miniWater(110,72,140)} ${miniWater(188,70,20)}
+  </svg>`,
+  B: `<svg width="215" height="92" viewBox="0 0 215 92">
+    <rect x="4" y="4" width="207" height="84" rx="5" fill="#fff" stroke="#cbd5e1"/>
+    <!-- Correct: + ion has O facing inward; - ion has H facing inward -->
+    <circle cx="56" cy="46" r="11" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="56" y="51" font-size="13" font-weight="bold" text-anchor="middle" fill="#1e3a8a">+</text>
+    ${miniWater(32,46,90)} ${miniWater(80,46,-90)} ${miniWater(56,22,180)}
+    <circle cx="158" cy="46" r="11" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5"/>
+    <text x="158" y="51" font-size="14" font-weight="bold" text-anchor="middle" fill="#881337">&minus;</text>
+    ${miniWater(133,46,-90)} ${miniWater(183,46,90)} ${miniWater(158,21,0)}
+  </svg>`,
+  C: `<svg width="215" height="92" viewBox="0 0 215 92">
+    <rect x="4" y="4" width="207" height="84" rx="5" fill="#fff" stroke="#cbd5e1"/>
+    <!-- Reversed: + ion has H facing inward; - ion has O facing inward -->
+    <circle cx="56" cy="46" r="11" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="56" y="51" font-size="13" font-weight="bold" text-anchor="middle" fill="#1e3a8a">+</text>
+    ${miniWater(32,46,-90)} ${miniWater(80,46,90)} ${miniWater(56,21,0)}
+    <circle cx="158" cy="46" r="11" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5"/>
+    <text x="158" y="51" font-size="14" font-weight="bold" text-anchor="middle" fill="#881337">&minus;</text>
+    ${miniWater(133,46,90)} ${miniWater(183,46,-90)} ${miniWater(158,22,180)}
+  </svg>`,
+  D: `<svg width="215" height="92" viewBox="0 0 215 92">
+    <rect x="4" y="4" width="207" height="84" rx="5" fill="#fff" stroke="#cbd5e1"/>
+    <!-- Metallic cation + free electrons -->
+    <circle cx="56" cy="46" r="11" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="56" y="50" font-size="11" font-weight="bold" text-anchor="middle">+</text>
+    <circle cx="156" cy="46" r="11" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="156" y="50" font-size="11" font-weight="bold" text-anchor="middle">+</text>
+    <text x="106" y="34" font-size="11" font-weight="bold" fill="#be123c">e&minus;</text>
+    <text x="106" y="64" font-size="11" font-weight="bold" fill="#be123c">e&minus;</text>
+    ${miniWater(28,22,0)} ${miniWater(185,22,0)}
+  </svg>`
+};
+
+// =========================================================================
+// 5. STATE MANAGEMENT
+// =========================================================================
+let state = {
+  studentName: "",
+  studentSection: "G9 Pre-AP Chemistry",
+  mc: {},       // { Q1: "B", ... }
+  frq: {},      // keyed by input ID
+  flags: {},    // { Q1: true, Lab1a: true, ... }
+  reflection: "",
+  elapsedSec: 0,
+  submitted: false,
+  lastResult: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+    }
+  } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateNavigatorAndProgress();
+}
+
+// =========================================================================
+// 6. RENDERING MC & FRQ
+// =========================================================================
+function renderMC() {
+  const container = document.getElementById("mcContainer");
+  container.innerHTML = MC_QUESTIONS.map(q => {
+    const chosen = state.mc[q.id] || "";
+    const isFlag = !!state.flags[q.id];
+    const visualHtml = q.visual ? `<div class="svg-wrap">${q.visual}</div>` : "";
+    const optsHtml = `<div class="opt-list">${q.options.map(o => `
+      <label class="opt-item ${chosen === o.k ? "selected" : ""}" id="lbl-${q.id}-${o.k}">
+        <input type="radio" name="mc_${q.id}" value="${o.k}" ${chosen === o.k ? "checked" : ""} onchange="selectMC('${q.id}','${o.k}')" />
+        <span><strong>${o.k})</strong> ${o.t}</span>
+      </label>`).join("")}</div>`;
+
+    const bodyHtml = (!q.visual || q.fullWidthVisual)
+      ? `<p style="margin:6px 0 8px 0;">${q.prompt}</p>${visualHtml}${optsHtml}`
+      : `<div class="two-col"><div><p style="margin:6px 0 8px 0;">${q.prompt}</p>${optsHtml}</div><div>${visualHtml}</div></div>`;
+
+    return `<article class="q-card ${isFlag ? "flagged-card" : ""}" id="card-${q.id}">
+      <div class="q-top">
+        <div class="q-meta">
+          <span class="q-num-pill">Question ${q.id.slice(1)}</span>
+          <span class="kc-tag">${q.kc} &bull; ${q.pts} pts</span>
+        </div>
+        <button class="flag-btn ${isFlag ? "active" : ""}" type="button" onclick="toggleFlag('${q.id}')">${isFlag ? "&#129300; Unsure (Flagged)" : "&#129300; Mark Unsure"}</button>
+      </div>
+      ${bodyHtml}
+      <div class="feedback-box" id="fb-${q.id}"></div>
+    </article>`;
+  }).join("");
+}
+
+function renderFRQ() {
+  const container = document.getElementById("frqContainer");
+  container.innerHTML = `
+  <!-- ==================== LAB SCENARIO 1 ==================== -->
+  <article class="q-card" id="card-Lab1">
+    <div class="frq-scenario-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <h3 style="margin:0;">Lab Scenario 1: Calorimetry &amp; Gas Behavior (Unit 1)</h3>
+        <span class="kc-tag">KC 1.2 &amp; KC 1.3 &bull; 12 pts</span>
+      </div>
+      <p style="margin:8px 0;">
+        A student heats a <strong>150.0 g</strong> sample of an unknown metal to <strong>91.0&deg;C</strong> in hot water. Next, the student places the hot metal into an insulated foam-cup calorimeter containing <strong>150.0 g</strong> of water at <strong>19.0&deg;C</strong>. The metal and water reach a final temperature of <strong>25.0&deg;C</strong>.
+      </p>
+      <table class="clean-table">
+        <tr><th>Metal</th><th>Aluminum (Al)</th><th>Iron (Fe)</th><th>Brass</th><th>Silver (Ag)</th><th>Gold (Au)</th></tr>
+        <tr><th>Specific Heat, <em>c</em> [J/(g&middot;&deg;C)]</th><td>0.90</td><td>0.45</td><td>0.38</td><td>0.24</td><td>0.13</td></tr>
+      </table>
+    </div>
+
+    ${frqHeader("Lab1a", "(a)", "KC1.2", 2)}
+      <p><span class="tv">Calculate</span> the amount of heat energy (<em>q</em>) gained by the water. (You may enter a number with or without units.)</p>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="f_1a_ans">Heat Energy (q<sub>water</sub>) in J</label>
+          <input type="text" id="f_1a_ans" placeholder="e.g., 3762" oninput="setFRQ('f_1a_ans', this.value)" />
+        </div>
+        <div>
+          <label class="field-label" for="f_1a_work">Work Shown (optional)</label>
+          <input type="text" id="f_1a_work" placeholder="m * c * dT = ..." oninput="setFRQ('f_1a_work', this.value)" />
+        </div>
+      </div>
+      <div class="feedback-box" id="fb-Lab1a"></div>
+    </div>
+
+    ${frqHeader("Lab1b", "(b)", "KC1.2", 2)}
+      <p>Assuming all heat lost by the metal was gained by the water, <span class="tv">Calculate</span> the specific heat capacity (<em>c</em>) of the unknown metal.</p>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="f_1b_ans">Specific Heat of Metal (c) in J/(g&middot;&deg;C)</label>
+          <input type="text" id="f_1b_ans" placeholder="e.g., 0.38" oninput="setFRQ('f_1b_ans', this.value)" />
+        </div>
+        <div>
+          <label class="field-label" for="f_1b_work">Work Shown (optional)</label>
+          <input type="text" id="f_1b_work" placeholder="c = q / (m * dT) = ..." oninput="setFRQ('f_1b_work', this.value)" />
+        </div>
+      </div>
+      <div class="feedback-box" id="fb-Lab1b"></div>
+    </div>
+
+    ${frqHeader("Lab1c", "(c)", "KC1.2", 1)}
+      <p><span class="tv">Identify</span> the unknown metal using the reference table above.</p>
+      <select id="f_1c_ans" onchange="setFRQ('f_1c_ans', this.value)">
+        <option value="">-- Select Metal --</option>
+        <option value="Aluminum">Aluminum (0.90)</option>
+        <option value="Iron">Iron (0.45)</option>
+        <option value="Brass">Brass (0.38)</option>
+        <option value="Silver">Silver (0.24)</option>
+        <option value="Gold">Gold (0.13)</option>
+      </select>
+      <div class="feedback-box" id="fb-Lab1c"></div>
+    </div>
+
+    ${frqHeader("Lab1d", "(d)", "KC1.2", 2)}
+      <p>Suppose the student transferred the hot metal slowly, so it cooled slightly in the air before entering the water (even though the student still recorded 91.0&deg;C as the start temperature). <span class="tv">Explain</span> how this error affects (1) the final water temperature measured, and (2) the calculated specific heat of the metal.</p>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="f_1d_tfinal">(1) Final water temp is...</label>
+          <select id="f_1d_tfinal" onchange="setFRQ('f_1d_tfinal', this.value)">
+            <option value="">-- Select --</option>
+            <option value="lower">Lower than expected</option>
+            <option value="higher">Higher than expected</option>
+            <option value="same">Unchanged</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="f_1d_c">(2) Calculated c of metal is...</label>
+          <select id="f_1d_c" onchange="setFRQ('f_1d_c', this.value)">
+            <option value="">-- Select --</option>
+            <option value="low">Too low</option>
+            <option value="high">Too high</option>
+            <option value="same">Unchanged</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label class="field-label" for="f_1d_exp">Explain why:</label>
+        <textarea id="f_1d_exp" placeholder="Explain how cooling in air changes q gained by water and your calculated c..." oninput="setFRQ('f_1d_exp', this.value)"></textarea>
+      </div>
+      <div class="feedback-box" id="fb-Lab1d"></div>
+    </div>
+
+    ${frqHeader("Lab1e", "(e)", "KC1.3", 3)}
+      <p>Next, the student traps <strong>45.0 mL</strong> of air inside a sealed, flexible piston at <strong>27&deg;C</strong> and 1.0 atm. The piston is cooled to <strong>&minus;33&deg;C</strong> while pressure stays constant at 1.0 atm.</p>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="f_1e_vol">(i) Calculate the new volume (in mL):</label>
+          <input type="text" id="f_1e_vol" placeholder="Hint: convert &deg;C to K first!" oninput="setFRQ('f_1e_vol', this.value)" />
+        </div>
+        <div>
+          <label class="field-label" for="f_1e_kmt">(ii) Particle-level mechanism:</label>
+          <select id="f_1e_kmt" onchange="setFRQ('f_1e_kmt', this.value)">
+            <option value="">-- Select best particle reason --</option>
+            <option value="slower_in">Particles move slower and hit inside walls with less force/frequency, so outside air pushes the piston inward.</option>
+            <option value="shrink">Gas particles shrink in size and stick permanently to the piston.</option>
+            <option value="faster">Particles speed up and pull the piston inward.</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label class="field-label" for="f_1e_exp">(ii) Written KMT Explanation:</label>
+        <textarea id="f_1e_exp" placeholder="Describe particle speed, collisions, and why the piston moves inward to keep 1.0 atm..." oninput="setFRQ('f_1e_exp', this.value)"></textarea>
+      </div>
+      <div class="feedback-box" id="fb-Lab1e"></div>
+    </div>
+
+    ${frqHeader("Lab1f", "(f)", "KC1.2", 2)}
+      <p>A classmate watches liquid water freeze into ice at 0&deg;C and says: <em>"While the water freezes at 0&deg;C, the water particles keep slowing down as heat leaves."</em> <span class="tv">Evaluate</span> your classmate's statement and <span class="tv">Justify</span> your answer using kinetic energy and particle attractions.</p>
+      <div style="margin-bottom:8px;">
+        <label class="field-label" for="f_1f_eval">Evaluation:</label>
+        <select id="f_1f_eval" onchange="setFRQ('f_1f_eval', this.value)">
+          <option value="">-- Evaluate the statement --</option>
+          <option value="disagree">Incorrect / Disagree &mdash; average particle speed stays constant at 0&deg;C.</option>
+          <option value="agree">Correct / Agree &mdash; particles slow down during freezing.</option>
+        </select>
+      </div>
+      <textarea id="f_1f_exp" placeholder="Justify using temperature, kinetic energy (speed), and intermolecular attractions / potential energy..." oninput="setFRQ('f_1f_exp', this.value)"></textarea>
+      <div class="feedback-box" id="fb-Lab1f"></div>
+    </div>
+  </article>
+
+  <!-- ==================== LAB SCENARIO 2 ==================== -->
+  <article class="q-card" id="card-Lab2">
+    <div class="frq-scenario-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <h3 style="margin:0;">Lab Scenario 2: Molecular Structure, Boiling Point &amp; Solubility (Unit 2)</h3>
+        <span class="kc-tag">KC 2.2 &bull; 14 pts</span>
+      </div>
+      <p style="margin:6px 0 0 0;">Connect the 2D and 3D structures of molecules to polarity, intermolecular forces (IMFs), boiling points, and solubility.</p>
+    </div>
+
+    ${frqHeader("Lab2a", "(a)", "KC2.2", 3)}
+      <p><span class="tv">Use</span> the valence electrons of each atom to <span class="tv">Select</span> the complete, valid <strong>Lewis structure</strong> for <strong>CS<sub>2</sub></strong> (C is center), <strong>NF<sub>3</sub></strong>, and <strong>OF<sub>2</sub></strong>.</p>
+      <div class="draw-grid-3">
+        ${buildLewisPicker("f_2a_cs2", "CS<sub>2</sub> (16 valence e<sup>&minus;</sup>)", ["A","B","C","D"], lewisCS2Opt)}
+        ${buildLewisPicker("f_2a_nf3", "NF<sub>3</sub> (26 valence e<sup>&minus;</sup>)", ["A","B","C","D"], lewisNF3Opt)}
+        ${buildLewisPicker("f_2a_of2", "OF<sub>2</sub> (20 valence e<sup>&minus;</sup>)", ["A","B","C","D"], lewisOF2Opt)}
+      </div>
+      <div class="feedback-box" id="fb-Lab2a"></div>
+    </div>
+
+    ${frqHeader("Lab2b", "(b)", "KC2.2", 3)}
+      <p><span class="tv">State</span> the 3D molecular shape (VSEPR) and <span class="tv">Identify</span> whether each molecule is <strong>polar</strong> or <strong>nonpolar</strong>.</p>
+      <table class="clean-table">
+        <tr><th>Molecule</th><th>Molecular Shape (VSEPR)</th><th>Polar or Nonpolar Molecule?</th></tr>
+        ${["cs2|CS<sub>2</sub>", "nf3|NF<sub>3</sub>", "of2|OF<sub>2</sub>"].map(item => {
+          const [key, label] = item.split("|");
+          return `<tr>
+            <td><strong>${label}</strong></td>
+            <td>
+              <select id="f_2b_${key}_shape" onchange="setFRQ('f_2b_${key}_shape', this.value)">
+                <option value="">-- Select Shape --</option>
+                <option value="Linear">Linear</option>
+                <option value="Bent">Bent</option>
+                <option value="Trigonal planar">Trigonal planar</option>
+                <option value="Trigonal pyramidal">Trigonal pyramidal</option>
+                <option value="Tetrahedral">Tetrahedral</option>
+              </select>
+            </td>
+            <td>
+              <select id="f_2b_${key}_pol" onchange="setFRQ('f_2b_${key}_pol', this.value)">
+                <option value="">-- Select --</option>
+                <option value="Polar">Polar</option>
+                <option value="Nonpolar">Nonpolar</option>
+              </select>
+            </td>
+          </tr>`;
+        }).join("")}
+      </table>
+      <div class="feedback-box" id="fb-Lab2b"></div>
+    </div>
+
+    ${frqHeader("Lab2c", "(c)", "KC2.2", 2)}
+      <p><span class="tv">Explain</span> why <strong>NF<sub>3</sub></strong> is a polar molecule while <strong>CS<sub>2</sub></strong> is a nonpolar molecule, even though both contain polar covalent bonds.</p>
+      <div style="margin-bottom:8px;">
+        <select id="f_2c_core" onchange="setFRQ('f_2c_core', this.value)">
+          <option value="">-- Select key symmetry reason --</option>
+          <option value="sym_cancel">CS2 is symmetrical (linear) so bond dipoles cancel; NF3 has a lone pair (asymmetrical trigonal pyramidal) so dipoles do not cancel.</option>
+          <option value="cs2_ionic">CS2 is ionic and NF3 is nonpolar.</option>
+          <option value="nf3_sym">NF3 is symmetrical while CS2 has a lone pair on carbon.</option>
+        </select>
+      </div>
+      <textarea id="f_2c_exp" placeholder="Explain in your own words using 3D shape, lone pairs, and dipole cancellation..." oninput="setFRQ('f_2c_exp', this.value)"></textarea>
+      <div class="feedback-box" id="fb-Lab2c"></div>
+    </div>
+
+    ${frqHeader("Lab2d", "(d)", "KC2.2", 3)}
+      <div class="two-col" style="align-items:start;">
+        <div>
+          <p>Look at the structures and molar masses for <strong>propane</strong> and <strong>ethanol</strong>.</p>
+          <p style="margin:6px 0;"><strong>(i)</strong> <span class="tv">Identify</span> <strong>all</strong> intermolecular forces (IMFs) present between molecules of each liquid (check all that apply):</p>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; margin-bottom:8px;">
+            <strong>Propane:</strong>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_prop_ldf" onchange="setFRQBool('f_2d_prop_ldf', this.checked)" /> LDF</label>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_prop_dd" onchange="setFRQBool('f_2d_prop_dd', this.checked)" /> Dipole-Dipole</label>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_prop_hb" onchange="setFRQBool('f_2d_prop_hb', this.checked)" /> Hydrogen Bonding</label>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px;">
+            <strong>Ethanol:</strong>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_eth_ldf" onchange="setFRQBool('f_2d_eth_ldf', this.checked)" /> LDF</label>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_eth_dd" onchange="setFRQBool('f_2d_eth_dd', this.checked)" /> Dipole-Dipole</label>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_eth_hb" onchange="setFRQBool('f_2d_eth_hb', this.checked)" /> Hydrogen Bonding</label>
+          </div>
+        </div>
+        <div>${SVG_PROPANE_ETHANOL_TBL}</div>
+      </div>
+      <div style="margin-top:10px;">
+        <p style="margin:0 0 6px 0;"><strong>(ii)</strong> <span class="tv">Make a claim</span> about which liquid has the <strong>higher boiling point</strong> and <span class="tv">Justify</span> using IMF strength.</p>
+        <select id="f_2d_claim" style="margin-bottom:8px;" onchange="setFRQ('f_2d_claim', this.value)">
+          <option value="">-- Make a claim --</option>
+          <option value="Ethanol">Ethanol has the higher boiling point.</option>
+          <option value="Propane">Propane has the higher boiling point.</option>
+          <option value="Same">Both have the same boiling point because molar masses are ~45 g/mol.</option>
+        </select>
+        <textarea id="f_2d_exp" placeholder="Justify comparing IMF strength and the heat energy required to separate molecules..." oninput="setFRQ('f_2d_exp', this.value)"></textarea>
+      </div>
+      <div class="feedback-box" id="fb-Lab2d"></div>
+    </div>
+
+    ${frqHeader("Lab2e", "(e)", "KC2.2", 3)}
+      <div class="two-col" style="grid-template-columns:1.5fr 0.7fr;">
+        <div>
+          <p>Water and hexane (C<sub>6</sub>H<sub>14</sub>) are placed in a test tube and form two separate layers. Solid naphthalene (<strong>C<sub>10</sub>H<sub>8</sub></strong>, made only of carbon and hydrogen) is added and shaken. <span class="tv">Make a claim</span> about which layer dissolves more naphthalene and <span class="tv">Justify</span> using particle interactions.</p>
+        </div>
+        <div class="svg-wrap">${SVG_TEST_TUBE}</div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label class="field-label" for="f_2e_layer">Claim (Layer that dissolves C<sub>10</sub>H<sub>8</sub>):</label>
+          <select id="f_2e_layer" onchange="setFRQ('f_2e_layer', this.value)">
+            <option value="">-- Select layer --</option>
+            <option value="Hexane">Hexane (top layer)</option>
+            <option value="Water">Water (bottom layer)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="f_2e_why">Key particle interaction:</label>
+          <select id="f_2e_why" onchange="setFRQ('f_2e_why', this.value)">
+            <option value="">-- Select reason --</option>
+            <option value="like_ldf">Water strongly H-bonds to itself and excludes nonpolar C10H8; hexane and C10H8 mix via similar LDFs.</option>
+            <option value="water_ion">Water breaks C10H8 into positive and negative ions.</option>
+            <option value="hexane_hb">Hexane forms hydrogen bonds with C10H8.</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <textarea id="f_2e_exp" placeholder="Justify in your own words using intermolecular attractions between water, hexane, and naphthalene..." oninput="setFRQ('f_2e_exp', this.value)"></textarea>
+      </div>
+      <div class="feedback-box" id="fb-Lab2e"></div>
+    </div>
+  </article>
+
+  <!-- ==================== LAB SCENARIO 3 ==================== -->
+  <article class="q-card" id="card-Lab3">
+    <div class="frq-scenario-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <h3 style="margin:0;">Lab Scenario 3: Mystery Solids &amp; Ionic Lattice Strength (Unit 2)</h3>
+        <span class="kc-tag">KC 2.3 &amp; KC 2.1 &bull; 14 pts</span>
+      </div>
+      <p style="margin:8px 0;">A student tests four unknown solids (<strong>A, B, C, and D</strong>) in the lab and records their properties:</p>
+      <table class="clean-table">
+        <tr><th>Solid</th><th>Melting Point (&deg;C)</th><th>Dissolves in Water?</th><th>Conducts as Solid?</th><th>Conducts in Water?</th><th>Malleable?</th></tr>
+        <tr><td><strong>A</strong></td><td>962&deg;C</td><td>No</td><td>Yes</td><td>N/A</td><td>Yes</td></tr>
+        <tr><td><strong>B</strong></td><td>146&deg;C</td><td>Yes</td><td>No</td><td>No</td><td>No (brittle)</td></tr>
+        <tr><td><strong>C</strong></td><td>770&deg;C</td><td>Yes</td><td>No</td><td>Yes</td><td>No (brittle)</td></tr>
+        <tr><td><strong>D</strong></td><td>55&deg;C</td><td>No</td><td>No</td><td>N/A</td><td>No (brittle)</td></tr>
+      </table>
+    </div>
+
+    ${frqHeader("Lab3a", "(a)", "KC2.3", 4)}
+      <p><span class="tv">Identify</span> the bonding type for each mystery solid:</p>
+      <div class="grid-2">
+        ${["A","B","C","D"].map(s => `
+          <div>
+            <label class="field-label" for="f_3a_${s}">Solid ${s}</label>
+            <select id="f_3a_${s}" onchange="setFRQ('f_3a_${s}', this.value)">
+              <option value="">-- Select Bonding Type --</option>
+              <option value="Ionic">Ionic</option>
+              <option value="Metallic">Metallic</option>
+              <option value="Polar Covalent">Polar Covalent</option>
+              <option value="Nonpolar Covalent">Nonpolar Covalent</option>
+            </select>
+          </div>
+        `).join("")}
+      </div>
+      <div class="feedback-box" id="fb-Lab3a"></div>
+    </div>
+
+    ${frqHeader("Lab3b", "(b)", "KC2.3", 3)}
+      <p><span class="tv">Justify</span> your identification for <strong>Solid C</strong> using two pieces of data from the table. Then <span class="tv">Explain</span> at the particle level why Solid C conducts electricity in water, but not as a solid.</p>
+      <div style="margin-bottom:8px;">
+        <select id="f_3b_core" onchange="setFRQ('f_3b_core', this.value)">
+          <option value="">-- Select conductivity explanation --</option>
+          <option value="ions_move">As a solid, ions are locked in a rigid crystal lattice; in water, ions separate and move freely to carry electric charge.</option>
+          <option value="electrons">Solid C releases free delocalized electrons only when mixed with water.</option>
+          <option value="molecules">Neutral molecules dissolve in water and conduct charge.</option>
+        </select>
+      </div>
+      <textarea id="f_3b_exp" placeholder="Cite 2 table properties of Solid C and explain solid vs. dissolved conductivity at the particle level..." oninput="setFRQ('f_3b_exp', this.value)"></textarea>
+      <div class="feedback-box" id="fb-Lab3b"></div>
+    </div>
+
+    ${frqHeader("Lab3c", "(c)", "KC2.3", 2)}
+      <p><span class="tv">Select</span> the particle model that best shows how <strong>Solid C</strong> looks when dissolved in water (water = <svg width="26" height="12" viewBox="0 0 26 12" style="vertical-align:middle;"><circle cx="13" cy="6" r="4" fill="#334155"/><circle cx="8" cy="9" r="2.2" fill="#fff" stroke="#0f172a"/><circle cx="18" cy="9" r="2.2" fill="#fff" stroke="#0f172a"/></svg>). Pay close attention to particle charges (if any) and how water orients around each particle.</p>
+      <div class="hyd-grid">
+        ${["A","B","C","D"].map(k => `
+          <label class="lewis-opt" id="lbl-hyd-${k}" style="flex-direction:column; align-items:flex-start;">
+            <div style="display:flex; align-items:center; gap:6px; font-weight:700;">
+              <input type="radio" name="f_3c_hyd" value="${k}" onchange="setFRQ('f_3c_hyd', '${k}')" /> Model ${k}
+            </div>
+            <div style="width:100%; text-align:center;">${SVG_HYDRATION_OPTS[k]}</div>
+          </label>
+        `).join("")}
+      </div>
+      <div class="feedback-box" id="fb-Lab3c"></div>
+    </div>
+
+    ${frqHeader("Lab3d", "(d)", "KC2.3", 3)}
+      <p>Look at the three ionic compounds in the table below:</p>
+      <table class="clean-table" style="max-width:440px; margin:8px auto;">
+        <tr><th>Compound</th><th>Charges</th><th>Melting Point</th></tr>
+        <tr><td><strong>KBr</strong></td><td>+1 / &minus;1</td><td>734&deg;C</td></tr>
+        <tr><td><strong>KF</strong></td><td>+1 / &minus;1</td><td>858&deg;C</td></tr>
+        <tr><td><strong>CaO</strong></td><td>+2 / &minus;2</td><td>2572&deg;C</td></tr>
+      </table>
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label class="field-label" for="f_3d_i">(i) Apply Coulomb's Law: why is CaO &gt; KBr?</label>
+          <select id="f_3d_i" style="margin-bottom:6px;" onchange="setFRQ('f_3d_i', this.value)">
+            <option value="">-- Key factor --</option>
+            <option value="charge">CaO has larger ion charges (+2/&minus;2 vs +1/&minus;1), creating stronger electrostatic attraction.</option>
+            <option value="radius">Ca2+ and O2&minus; are much larger ions so distance r is bigger.</option>
+          </select>
+          <textarea id="f_3d_i_exp" placeholder="Explain using Coulomb's Law (q1, q2, and attraction force)..." oninput="setFRQ('f_3d_i_exp', this.value)"></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="f_3d_ii">(ii) Apply Coulomb's Law: why is KF &gt; KBr?</label>
+          <select id="f_3d_ii" style="margin-bottom:6px;" onchange="setFRQ('f_3d_ii', this.value)">
+            <option value="">-- Key factor --</option>
+            <option value="radius">F&minus; is smaller than Br&minus;, so the distance (r) between ions is shorter and attraction is stronger.</option>
+            <option value="charge">KF has larger ion charges than KBr.</option>
+          </select>
+          <textarea id="f_3d_ii_exp" placeholder="Explain using Periodic Table ion size, distance (r), and attraction..." oninput="setFRQ('f_3d_ii_exp', this.value)"></textarea>
+        </div>
+      </div>
+      <div class="feedback-box" id="fb-Lab3d"></div>
+    </div>
+
+    ${frqHeader("Lab3e", "(e)", "KC2.1", 2)}
+      <p>A student accidentally mixes <strong>Solid C</strong> and <strong>Solid D</strong> in one beaker. <span class="tv">Suggest</span> a two-step physical lab procedure to separate them back into two pure, dry solids.</p>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="field-label" for="f_3e_s1">Step 1:</label>
+          <select id="f_3e_s1" onchange="setFRQ('f_3e_s1', this.value)">
+            <option value="">-- Select Step 1 --</option>
+            <option value="dissolve_filter">Add water to dissolve Solid C, then filter to collect insoluble Solid D (and dry it).</option>
+            <option value="heat_melt">Melt both solids at 55&deg;C and pour off Solid C.</option>
+            <option value="evap_first">Evaporate water before adding any solvent.</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="f_3e_s2">Step 2:</label>
+          <select id="f_3e_s2" onchange="setFRQ('f_3e_s2', this.value)">
+            <option value="">-- Select Step 2 --</option>
+            <option value="evaporate">Evaporate the water from the filtered liquid to recover dry Solid C.</option>
+            <option value="filter_again">Filter the clear salt water again through paper to trap dissolved Solid C.</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="f_3e_exp" placeholder="Describe both lab steps clearly in your own words..." oninput="setFRQ('f_3e_exp', this.value)"></textarea>
+      <div class="feedback-box" id="fb-Lab3e"></div>
+    </div>
+  </article>
+  `;
+}
+
+function frqHeader(flagId, partLabel, kc, pts) {
+  const isFlag = !!state.flags[flagId];
+  return `<div class="frq-part" id="card-${flagId}" style="scroll-margin-top:76px;">
+    <div class="q-top">
+      <div class="q-meta">
+        <span class="q-num-pill">Part ${partLabel}</span>
+        <span class="kc-tag">${kc} &bull; ${pts} pts</span>
+      </div>
+      <button class="flag-btn ${isFlag ? "active" : ""}" id="flagbtn-${flagId}" type="button" onclick="toggleFlag('${flagId}')">${isFlag ? "&#129300; Unsure (Flagged)" : "&#129300; Mark Unsure"}</button>
+    </div>`;
+}
+
+function buildLewisPicker(fieldKey, title, keys, svgFn) {
+  return `<div class="lewis-card-group">
+    <div style="font-weight:700; text-align:center; margin-bottom:4px;">${title}</div>
+    ${keys.map(k => `
+      <label class="lewis-opt" id="lbl-${fieldKey}-${k}">
+        <input type="radio" name="${fieldKey}" value="${k}" onchange="setFRQ('${fieldKey}', '${k}')" />
+        <span style="font-weight:700;">${k})</span>
+        ${svgFn(k)}
+      </label>
+    `).join("")}
+  </div>`;
+}
+
+// =========================================================================
+// 7. INPUT HANDLERS & STATE HYDRATION
+// =========================================================================
+function saveStudentMeta() {
+  state.studentName = document.getElementById("studentName").value;
+  state.studentSection = document.getElementById("studentSection").value;
+  saveState();
+}
+
+function selectMC(qId, optKey) {
+  state.mc[qId] = optKey;
+  ["A","B","C","D"].forEach(k => {
+    const el = document.getElementById(`lbl-${qId}-${k}`);
+    if (el) el.classList.toggle("selected", k === optKey);
+  });
+  saveState();
+}
+
+function setFRQ(key, val) {
+  state.frq[key] = val;
+  if (key.startsWith("f_2a_")) {
+    ["A","B","C","D"].forEach(k => {
+      const el = document.getElementById(`lbl-${key}-${k}`);
+      if (el) el.classList.toggle("selected", k === val);
+    });
+  }
+  if (key === "f_3c_hyd") {
+    ["A","B","C","D"].forEach(k => {
+      const el = document.getElementById(`lbl-hyd-${k}`);
+      if (el) el.classList.toggle("selected", k === val);
+    });
+  }
+  saveState();
+}
+
+function setFRQBool(key, checked) {
+  state.frq[key] = !!checked;
+  saveState();
+}
+
+function toggleFlag(id) {
+  state.flags[id] = !state.flags[id];
+  const card = document.getElementById(`card-${id}`);
+  if (card) card.classList.toggle("flagged-card", !!state.flags[id]);
+  const btn = document.getElementById(`flagbtn-${id}`) || (card ? card.querySelector(".flag-btn") : null);
+  if (btn) {
+    btn.classList.toggle("active", !!state.flags[id]);
+    btn.innerHTML = state.flags[id] ? "&#129300; Unsure (Flagged)" : "&#129300; Mark Unsure";
+  }
+  saveState();
+}
+
+function hydrateInputs() {
+  document.getElementById("studentName").value = state.studentName || "";
+  document.getElementById("studentSection").value = state.studentSection || "G9 Pre-AP Chemistry";
+  document.getElementById("studentReflectionInput").value = state.reflection || "";
+  Object.keys(state.frq).forEach(k => {
+    const val = state.frq[k];
+    const el = document.getElementById(k);
+    if (el) {
+      if (el.type === "checkbox") el.checked = !!val;
+      else el.value = val;
+    } else if (k.startsWith("f_2a_") || k === "f_3c_hyd") {
+      const radio = document.querySelector(`input[name="${k}"][value="${val}"]`);
+      if (radio) radio.checked = true;
+      const lbl = document.getElementById(k === "f_3c_hyd" ? `lbl-hyd-${val}` : `lbl-${k}-${val}`);
+      if (lbl) lbl.classList.add("selected");
+    }
+  });
+}
+
+// =========================================================================
+// 8. NAVIGATOR & PROGRESS TRACKING (35 CHECKPOINTS: 20 MC + 15 FRQ PARTS)
+// =========================================================================
+const LAB_ITEMS = [
+  { id: "Lab1a", label: "Lab 1(a) Water Heat", check: () => nonEmpty("f_1a_ans") },
+  { id: "Lab1b", label: "Lab 1(b) Metal c", check: () => nonEmpty("f_1b_ans") },
+  { id: "Lab1c", label: "Lab 1(c) Metal ID", check: () => nonEmpty("f_1c_ans") },
+  { id: "Lab1d", label: "Lab 1(d) Error Analysis", check: () => nonEmpty("f_1d_tfinal") && nonEmpty("f_1d_c") },
+  { id: "Lab1e", label: "Lab 1(e) Gas Piston", check: () => nonEmpty("f_1e_vol") && nonEmpty("f_1e_kmt") },
+  { id: "Lab1f", label: "Lab 1(f) Freezing Eval", check: () => nonEmpty("f_1f_eval") },
+  { id: "Lab2a", label: "Lab 2(a) Lewis Structs", check: () => nonEmpty("f_2a_cs2") && nonEmpty("f_2a_nf3") && nonEmpty("f_2a_of2") },
+  { id: "Lab2b", label: "Lab 2(b) VSEPR & Pol.", check: () => nonEmpty("f_2b_cs2_shape") && nonEmpty("f_2b_nf3_shape") && nonEmpty("f_2b_of2_shape") },
+  { id: "Lab2c", label: "Lab 2(c) Polarity Exp.", check: () => nonEmpty("f_2c_core") },
+  { id: "Lab2d", label: "Lab 2(d) IMFs & BP", check: () => nonEmpty("f_2d_claim") },
+  { id: "Lab2e", label: "Lab 2(e) Solubility", check: () => nonEmpty("f_2e_layer") && nonEmpty("f_2e_why") },
+  { id: "Lab3a", label: "Lab 3(a) Bond Types", check: () => nonEmpty("f_3a_A") && nonEmpty("f_3a_B") && nonEmpty("f_3a_C") && nonEmpty("f_3a_D") },
+  { id: "Lab3b", label: "Lab 3(b) Conductivity", check: () => nonEmpty("f_3b_core") },
+  { id: "Lab3c", label: "Lab 3(c) Hydration Model", check: () => nonEmpty("f_3c_hyd") },
+  { id: "Lab3d", label: "Lab 3(d) Coulomb's Law", check: () => nonEmpty("f_3d_i") && nonEmpty("f_3d_ii") },
+  { id: "Lab3e", label: "Lab 3(e) Separation", check: () => nonEmpty("f_3e_s1") && nonEmpty("f_3e_s2") }
+];
+
+function nonEmpty(k) { return !!(state.frq[k] && String(state.frq[k]).trim() !== ""); }
+
+function updateNavigatorAndProgress() {
+  const mcGrid = document.getElementById("mcNavGrid");
+  mcGrid.innerHTML = MC_QUESTIONS.map(q => {
+    const ans = !!state.mc[q.id];
+    const flg = !!state.flags[q.id];
+    let cls = ans ? "answered" : "";
+    if (state.submitted && state.lastResult) {
+      const it = state.lastResult.items.find(x => x.id === q.id);
+      if (it) cls = it.earned === it.max ? "correct-dot" : "wrong-dot";
+    }
+    return `<button class="nav-dot ${cls} ${flg ? "flagged" : ""}" type="button" onclick="scrollToEl('card-${q.id}')">${q.id.slice(1)}</button>`;
+  }).join("");
+
+  const labList = document.getElementById("labNavList");
+  labList.innerHTML = LAB_ITEMS.map(it => {
+    const ans = it.check();
+    const flg = !!state.flags[it.id];
+    return `<button class="nav-lab-btn ${ans ? "answered" : ""}" type="button" onclick="scrollToEl('card-${it.id}')">
+      <span>${it.label}</span>
+      <span>${flg ? "&#129300;" : (ans ? "&#10003;" : "")}</span>
+    </button>`;
+  }).join("");
+
+  const mcDone = MC_QUESTIONS.filter(q => !!state.mc[q.id]).length;
+  const frqDone = LAB_ITEMS.filter(it => it.check()).length;
+  const totalItems = MC_QUESTIONS.length + LAB_ITEMS.length; // 36
+  document.getElementById("progressPill").textContent = `${mcDone + frqDone} / ${totalItems} Answered`;
+}
+
+function scrollToEl(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// =========================================================================
+// 9. GRADING ENGINE (UNIT-AGNOSTIC NUMBERS + ELL-FRIENDLY KEYWORD RUBRICS)
+// =========================================================================
+function parseNum(str) {
+  if (!str) return NaN;
+  const m = String(str).replace(/,/g, "").match(/-?\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+function hasAny(text, terms) {
+  const t = (text || "").toLowerCase();
+  return terms.some(w => t.includes(w));
+}
+
+function scoreAll() {
+  const items = [];
+  const kcScore = {};
+  Object.keys(KEY_CONCEPTS).forEach(k => kcScore[k] = { earned: 0, max: KEY_CONCEPTS[k].maxPts });
+
+  // Part 1: MC
+  let mcEarned = 0;
+  MC_QUESTIONS.forEach(q => {
+    const userAns = state.mc[q.id] || "";
+    const earned = userAns === q.ans ? q.pts : 0;
+    mcEarned += earned;
+    kcScore[q.kc].earned += earned;
+    items.push({ id: q.id, label: q.id, kc: q.kc, earned, max: q.pts, explain: q.explain, fbId: `fb-${q.id}` });
+  });
+
+  // Part 2: FRQ
+  // Lab 1a (2 pts): q_water = 3762 J (or 3.76 kJ)
+  const v1a = parseNum(state.frq.f_1a_ans);
+  const raw1a = String(state.frq.f_1a_ans || "").toLowerCase();
+  let p1a = 0;
+  if (!isNaN(v1a)) {
+    if (Math.abs(v1a - 3762) <= 75) p1a = 2;
+    else if (raw1a.includes("kj") && Math.abs(v1a - 3.762) <= 0.1) p1a = 2;
+    else if (Math.abs(v1a - 3762) <= 250) p1a = 1;
+  }
+  addItem("Lab1a", "Lab 1(a) Water Heat", "KC1.2", p1a, 2, "q = m&middot;c&middot;&Delta;T = 150.0 &times; 4.18 &times; (25.0 &minus; 19.0) = 3762 J.");
+
+  // Lab 1b (2 pts): c_metal = 0.38
+  const v1b = parseNum(state.frq.f_1b_ans);
+  let p1b = 0;
+  if (!isNaN(v1b)) {
+    if (Math.abs(v1b - 0.38) <= 0.025) p1b = 2;
+    else if (Math.abs(v1b - 0.38) <= 0.07) p1b = 1;
+  }
+  addItem("Lab1b", "Lab 1(b) Metal Specific Heat", "KC1.2", p1b, 2, "q_metal = 3762 J; &Delta;T_metal = 91.0 &minus; 25.0 = 66.0&deg;C; c = 3762 / (150.0 &times; 66.0) = 0.38 J/(g&middot;&deg;C).");
+
+  // Lab 1c (1 pt): Brass (plus follow-through credit if matches their 1b)
+  const v1c = state.frq.f_1c_ans || "";
+  let p1c = v1c === "Brass" ? 1 : 0;
+  addItem("Lab1c", "Lab 1(c) Unknown Metal ID", "KC1.2", p1c, 1, "c = 0.38 J/(g&middot;&deg;C) matches Brass.");
+
+  // Lab 1d (2 pts): tfinal=lower (0.5), c=low (0.5), exp (1.0)
+  let p1d = (state.frq.f_1d_tfinal === "lower" ? 0.5 : 0) + (state.frq.f_1d_c === "low" ? 0.5 : 0);
+  const exp1d = state.frq.f_1d_exp || "";
+  if (hasAny(exp1d, ["heat", "energy", "warm", "cool"]) && hasAny(exp1d, ["less", "lower", "small", "lost", "escape"])) p1d += 1;
+  else if (exp1d.trim().length > 15) p1d += 0.5;
+  addItem("Lab1d", "Lab 1(d) Calorimetry Error", "KC1.2", p1d, 2, "(1) Final water temp is lower because the metal lost heat to the air before entering the water. (2) Smaller water &Delta;T gives smaller q, so calculated c is too low.");
+
+  // Lab 1e (3 pts): V2 = 36.0 mL (1.5), KMT select (0.75) + exp (0.75)
+  const v1e = parseNum(state.frq.f_1e_vol);
+  let p1e = (!isNaN(v1e) && Math.abs(v1e - 36) <= 0.8) ? 1.5 : 0;
+  if (state.frq.f_1e_kmt === "slower_in") p1e += 0.75;
+  const exp1e = state.frq.f_1e_exp || "";
+  if (hasAny(exp1e, ["slow", "kinetic", "speed", "collision", "hit", "force", "pressure"])) p1e += 0.75;
+  addItem("Lab1e", "Lab 1(e) Gas Law & KMT", "KC1.3", p1e, 3, "T1 = 300 K, T2 = 240 K. V2 = 45.0 &times; (240/300) = 36.0 mL. Cooling slows particles so they hit inside walls less often/hard; outside air pushes piston inward.");
+
+  // Lab 1f (2 pts): disagree (1) + exp (1)
+  let p1f = state.frq.f_1f_eval === "disagree" ? 1 : 0;
+  const exp1f = state.frq.f_1f_exp || "";
+  if (hasAny(exp1f, ["constant", "same", "temperature", "kinetic", "potential", "attract", "bond", "imf"])) p1f += 1;
+  addItem("Lab1f", "Lab 1(f) Phase Change Eval", "KC1.2", p1f, 2, "Disagree: Temperature stays at 0&deg;C during freezing, so average kinetic energy (particle speed) stays constant while potential energy decreases as attractions pull molecules into a solid.");
+
+  // Lab 2a (3 pts): Lewis CS2=A, NF3=C, OF2=B
+  let p2a = (state.frq.f_2a_cs2 === "A" ? 1 : 0) + (state.frq.f_2a_nf3 === "C" ? 1 : 0) + (state.frq.f_2a_of2 === "B" ? 1 : 0);
+  addItem("Lab2a", "Lab 2(a) Lewis Structures", "KC2.2", p2a, 3, "CS2 = Option A (S=C=S, 2 LPs on each S); NF3 = Option C (1 LP on N, 3 single bonds, 3 LPs on each F); OF2 = Option B (2 LPs on O, 3 LPs on each F).");
+
+  // Lab 2b (3 pts): 6 dropdowns x 0.5
+  let p2b = 0;
+  if (state.frq.f_2b_cs2_shape === "Linear") p2b += 0.5;
+  if (state.frq.f_2b_cs2_pol === "Nonpolar") p2b += 0.5;
+  if (state.frq.f_2b_nf3_shape === "Trigonal pyramidal") p2b += 0.5;
+  if (state.frq.f_2b_nf3_pol === "Polar") p2b += 0.5;
+  if (state.frq.f_2b_of2_shape === "Bent") p2b += 0.5;
+  if (state.frq.f_2b_of2_pol === "Polar") p2b += 0.5;
+  addItem("Lab2b", "Lab 2(b) VSEPR & Polarity", "KC2.2", p2b, 3, "CS2: Linear / Nonpolar | NF3: Trigonal pyramidal / Polar | OF2: Bent / Polar.");
+
+  // Lab 2c (2 pts): symmetry explanation
+  let p2c = state.frq.f_2c_core === "sym_cancel" ? 1 : 0;
+  const exp2c = state.frq.f_2c_exp || "";
+  if (hasAny(exp2c, ["symmet", "cancel", "asymmet", "lone pair", "linear", "pyramidal"])) p2c += 1;
+  else if (exp2c.trim().length > 15) p2c += 0.5;
+  addItem("Lab2c", "Lab 2(c) Symmetry & Dipoles", "KC2.2", p2c, 2, "CS2 is symmetrical linear so opposite dipoles cancel; NF3 has a lone pair making it asymmetrical trigonal pyramidal so dipoles do not cancel.");
+
+  // Lab 2d (3 pts): IMFs (1) + claim (1) + exp (1)
+  let p2d = 0;
+  if (state.frq.f_2d_prop_ldf && !state.frq.f_2d_prop_dd && !state.frq.f_2d_prop_hb) p2d += 0.5;
+  if (state.frq.f_2d_eth_ldf && state.frq.f_2d_eth_dd && state.frq.f_2d_eth_hb) p2d += 0.5;
+  else if (state.frq.f_2d_eth_hb) p2d += 0.25;
+  if (state.frq.f_2d_claim === "Ethanol") p2d += 1;
+  const exp2d = state.frq.f_2d_exp || "";
+  if (hasAny(exp2d, ["hydrogen", "h-bond", "strong", "energy", "heat", "imf"])) p2d += 1;
+  addItem("Lab2d", "Lab 2(d) IMFs & Boiling Point", "KC2.2", p2d, 3, "Propane: LDF only. Ethanol: LDF, Dipole-Dipole, Hydrogen Bonding. Ethanol has a higher boiling point because hydrogen bonds are much stronger and require more heat energy to separate molecules.");
+
+  // Lab 2e (3 pts): Hexane (1) + core (1) + exp (1)
+  let p2e = (state.frq.f_2e_layer === "Hexane" ? 1 : 0) + (state.frq.f_2e_why === "like_ldf" ? 1 : 0);
+  const exp2e = state.frq.f_2e_exp || "";
+  if (hasAny(exp2e, ["nonpolar", "polar", "hydrogen", "ldf", "dispersion", "attract", "push", "exclude", "mix"])) p2e += 1;
+  addItem("Lab2e", "Lab 2(e) Solubility & IMFs", "KC2.2", p2e, 3, "Claim: Hexane (top layer). Nonpolar C10H8 mixes easily with nonpolar hexane via LDFs, whereas polar water attracts itself strongly with H-bonds and excludes C10H8.");
+
+  // Lab 3a (4 pts): A=Metallic, B=Polar Covalent, C=Ionic, D=Nonpolar Covalent
+  let p3a = (state.frq.f_3a_A === "Metallic" ? 1 : 0) + (state.frq.f_3a_B === "Polar Covalent" ? 1 : 0) + (state.frq.f_3a_C === "Ionic" ? 1 : 0) + (state.frq.f_3a_D === "Nonpolar Covalent" ? 1 : 0);
+  addItem("Lab3a", "Lab 3(a) Mystery Solids ID", "KC2.3", p3a, 4, "A = Metallic | B = Polar Covalent | C = Ionic | D = Nonpolar Covalent.");
+
+  // Lab 3b (3 pts): ions_move (1.5) + exp (1.5)
+  let p3b = state.frq.f_3b_core === "ions_move" ? 1.5 : 0;
+  const exp3b = state.frq.f_3b_exp || "";
+  const citesData = hasAny(exp3b, ["770", "melting", "dissolve", "water", "brittle", "conduct"]);
+  const citesIons = hasAny(exp3b, ["ion", "move", "free", "fixed", "lattice", "locked", "charge"]);
+  if (citesData && citesIons) p3b += 1.5;
+  else if (citesData || citesIons) p3b += 0.75;
+  addItem("Lab3b", "Lab 3(b) Ionic Justification", "KC2.3", p3b, 3, "Solid C has high MP (770&deg;C), dissolves in water, and conducts in water but not as a solid. Solid ions are locked in place; dissolved ions move freely.");
+
+  // Lab 3c (2 pts): Model B
+  let p3c = state.frq.f_3c_hyd === "B" ? 2 : 0;
+  addItem("Lab3c", "Lab 3(c) Ion Hydration Model", "KC2.3", p3c, 2, "Model B shows separated + and &minus; ions with water's oxygen facing the + ion and water's hydrogens facing the &minus; ion.");
+
+  // Lab 3d (3 pts): charge (0.75+0.75) + radius (0.75+0.75)
+  let p3d = (state.frq.f_3d_i === "charge" ? 0.75 : 0) + (state.frq.f_3d_ii === "radius" ? 0.75 : 0);
+  if (hasAny(state.frq.f_3d_i_exp, ["charge", "+2", "2+", "q", "strong"])) p3d += 0.75;
+  if (hasAny(state.frq.f_3d_ii_exp, ["small", "radius", "size", "distance", "r ", "close", "short"])) p3d += 0.75;
+  addItem("Lab3d", "Lab 3(d) Coulomb's Law", "KC2.3", p3d, 3, "(i) CaO has +2/&minus;2 charges vs +1/&minus;1 in KBr, creating stronger attraction. (ii) F&minus; is smaller than Br&minus;, so distance r is shorter and attraction is stronger.");
+
+  // Lab 3e (2 pts): dissolve_filter (0.5) + evaporate (0.5) + exp (1)
+  let p3e = (state.frq.f_3e_s1 === "dissolve_filter" ? 0.5 : 0) + (state.frq.f_3e_s2 === "evaporate" ? 0.5 : 0);
+  const exp3e = state.frq.f_3e_exp || "";
+  if (hasAny(exp3e, ["water", "dissolve"]) && hasAny(exp3e, ["filter", "evap", "boil", "heat", "dry"])) p3e += 1;
+  addItem("Lab3e", "Lab 3(e) Physical Separation", "KC2.1", p3e, 2, "Step 1: Add water to dissolve Solid C and filter out insoluble Solid D (dry Solid D). Step 2: Evaporate water from the filtrate to recover dry Solid C.");
+
+  function addItem(id, label, kc, earned, max, explain) {
+    earned = Math.round(earned * 100) / 100;
+    kcScore[kc].earned += earned;
+    items.push({ id, label, kc, earned, max, explain, fbId: `fb-${id}` });
+  }
+
+  const totalEarned = Math.round(items.reduce((s, it) => s + it.earned, 0) * 10) / 10;
+  const frqEarned = Math.round((totalEarned - mcEarned) * 10) / 10;
+  const kcSummary = {};
+  const priorityConcepts = [];
+  Object.keys(KEY_CONCEPTS).forEach(k => {
+    const pct = Math.round((kcScore[k].earned / kcScore[k].max) * 100);
+    kcSummary[k] = { earned: Math.round(kcScore[k].earned * 10) / 10, max: kcScore[k].max, pct };
+    if (pct < 75) priorityConcepts.push(`${k} (${pct}%)`);
+  });
+
+  return {
+    totalEarned, totalMax: 80, totalPct: Math.round((totalEarned / 80) * 100),
+    mcEarned, mcPct: Math.round((mcEarned / 40) * 100),
+    frqEarned, frqPct: Math.round((frqEarned / 40) * 100),
+    kcSummary, priorityConcepts, items
+  };
+}
+
+// =========================================================================
+// 10. SUBMIT, DISPLAY DIAGNOSTIC REPORT & SEND TO STUDENT WORK TRACKER
+// =========================================================================
+function simpleHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+  }
+  return (h >>> 0).toString(16).toUpperCase().padStart(6, "0").slice(0, 6);
+}
+
+function submitDiagnosticMidterm() {
+  const name = (document.getElementById("studentName").value || "").trim();
+  if (!name) {
+    showToast("Please enter your name at the top first!");
+    document.getElementById("studentName").focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  const mcDone = MC_QUESTIONS.filter(q => !!state.mc[q.id]).length;
+  const frqDone = LAB_ITEMS.filter(it => it.check()).length;
+  if (mcDone + frqDone < MC_QUESTIONS.length + LAB_ITEMS.length) {
+    const ok = confirm(`You answered ${mcDone + frqDone} of ${MC_QUESTIONS.length + LAB_ITEMS.length} items. Submit now anyway?`);
+    if (!ok) return;
+  }
+
+  state.studentName = name;
+  state.studentSection = document.getElementById("studentSection").value;
+  state.submitted = true;
+  const result = scoreAll();
+  state.lastResult = result;
+  saveState();
+
+  renderReportAndFeedback(result);
+  sendSubmissionToSheet(false);
+}
+
+function renderReportAndFeedback(result) {
+  const panel = document.getElementById("reportPanel");
+  panel.classList.add("show");
+  const mins = Math.max(1, Math.round(state.elapsedSec / 60));
+  const code = `CHEMMID-S${Math.round(result.totalEarned)}OF80-${simpleHash(state.studentName + "|" + result.totalEarned + "|" + state.elapsedSec)}`;
+  state.verifyCode = code;
+
+  document.getElementById("reportHeadline").textContent = `${state.studentName} — Diagnostic Report`;
+  document.getElementById("reportSubline").textContent = `${state.studentSection} | Part 1 MC: ${result.mcEarned}/40 (${result.mcPct}%) | Part 2 Labs: ${result.frqEarned}/40 (${result.frqPct}%) | Time: ${mins} min`;
+  document.getElementById("reportBigScore").textContent = `${result.totalEarned} / 80 (${result.totalPct}%)`;
+  document.getElementById("reportVerifyCode").textContent = `Verification Code: ${code}`;
+
+  // KC bars
+  const barsHtml = Object.keys(KEY_CONCEPTS).map(k => {
+    const d = result.kcSummary[k];
+    const barCol = d.pct >= 80 ? "#16a34a" : (d.pct >= 75 ? "#d97706" : "#e11d48");
+    return `<div class="kc-bar-row">
+      <div style="font-weight:600;">${KEY_CONCEPTS[k].name}</div>
+      <div class="kc-bar-track"><div class="kc-bar-fill" style="width:${d.pct}%; background:${barCol};"></div></div>
+      <div style="font-weight:700; text-align:right; color:${barCol};">${d.pct}% <span style="font-size:0.75rem;color:#64748b;">(${d.earned}/${d.max})</span></div>
+    </div>`;
+  }).join("");
+  document.getElementById("kcBarsContainer").innerHTML = barsHtml;
+
+  const prioBox = document.getElementById("priorityReviewBox");
+  if (result.priorityConcepts.length) {
+    prioBox.style.background = "#fff1f2";
+    prioBox.style.border = "1px solid #fda4af";
+    prioBox.style.color = "#881337";
+    prioBox.innerHTML = `<strong>Priority Concepts to Review (&lt;75%):</strong> ${result.priorityConcepts.join(", ")}. Scroll down to inspect each missed question and explanation.`;
+  } else {
+    prioBox.style.background = "#f0fdf4";
+    prioBox.style.border = "1px solid #86efac";
+    prioBox.style.color = "#14532d";
+    prioBox.innerHTML = `<strong>Great readiness!</strong> You scored &ge;75% across all 6 Key Concepts. Still review any items marked Unsure below.`;
+  }
+
+  // Per-item feedback & MC highlighting
+  MC_QUESTIONS.forEach(q => {
+    const chosen = state.mc[q.id];
+    ["A","B","C","D"].forEach(k => {
+      const lbl = document.getElementById(`lbl-${q.id}-${k}`);
+      if (!lbl) return;
+      lbl.classList.remove("review-correct", "review-wrong");
+      if (k === q.ans) lbl.classList.add("review-correct");
+      else if (k === chosen && chosen !== q.ans) lbl.classList.add("review-wrong");
+    });
+  });
+
+  result.items.forEach(it => {
+    const fb = document.getElementById(it.fbId);
+    if (!fb) return;
+    fb.className = "feedback-box show " + (it.earned >= it.max ? "ok" : (it.earned > 0 ? "partial" : "miss"));
+    const tag = it.earned >= it.max ? "&#10003; Full Credit" : (it.earned > 0 ? "&#9888; Partial Credit" : "&#10007; Review Needed");
+    fb.innerHTML = `<strong>${tag} (${it.earned}/${it.max} pts &bull; ${it.kc}):</strong> ${it.explain}`;
+  });
+
+  updateNavigatorAndProgress();
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function buildTrackerPayload() {
+  const r = state.lastResult;
+  const mins = Math.max(1, Math.round(state.elapsedSec / 60));
+  const flaggedList = Object.keys(state.flags).filter(k => state.flags[k]);
+  const missedList = r.items.filter(it => it.earned < it.max).map(it => `${it.id}[${it.kc}:${it.earned}/${it.max}]`);
+  const kcStr = Object.keys(KEY_CONCEPTS).map(k => `${k}: ${r.kcSummary[k].pct}%`).join(" | ");
+  const reflection = (document.getElementById("studentReflectionInput").value || "").trim();
+  state.reflection = reflection;
+  saveState();
+
+  const statusText = r.priorityConcepts.length
+    ? `REVIEW: ${r.priorityConcepts.join(", ")}`
+    : "EXAM READY (All KCs >=75%)";
+
+  const missedCompact = missedList.length ? missedList.join(", ") : "None";
+  const unsureCompact = (flaggedList.length ? flaggedList.join(", ") : "None") + (reflection ? ` | Student Note: "${reflection}"` : "");
+
+  return {
+    targetSheet: "Pre-AP Chem Midterm Practice",
+    sheetName: "Pre-AP Chem Midterm Practice",
+    studentName: state.studentName.trim(),
+    studentSection: state.studentSection,
+    paperScore: `${r.totalEarned} / 80 (${r.totalPct}%)`,
+    status: statusText,
+    verificationStamp: state.verifyCode,
+    completedSummary: `MC: ${r.mcEarned}/40 (${r.mcPct}%) | Lab FRQ: ${r.frqEarned}/40 (${r.frqPct}%) | Time: ${mins}m | Flagged: ${flaggedList.length}`,
+    mathSummary: kcStr,
+    reflectionsSummary: `Missed: ${missedCompact} || Unsure: ${unsureCompact}`
+  };
+}
+
+async function sendSubmissionToSheet(isManualResend) {
+  if (!state.lastResult) return;
+  const banner = document.getElementById("syncStatusBanner");
+  banner.style.background = "#eff6ff";
+  banner.style.border = "1px solid #93c5fd";
+  banner.style.color = "#1e3a8a";
+  banner.textContent = "Sending your diagnostic results to Mr. Smith's Google Sheet tracker...";
+
+  const payload = buildTrackerPayload();
+  try {
+    await fetch(DEFAULT_GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    banner.style.background = "#f0fdf4";
+    banner.style.border = "1px solid #86efac";
+    banner.style.color = "#14532d";
+    banner.textContent = isManualResend
+      ? `Updated diagnostic summary sent to tracker! (Code: ${payload.verificationStamp})`
+      : `Submitted to Student Work Tracker! (Code: ${payload.verificationStamp})`;
+    showToast("Results sent to teacher tracker!");
+  } catch (err) {
+    banner.style.background = "#fff1f2";
+    banner.style.border = "1px solid #fda4af";
+    banner.style.color = "#881337";
+    banner.textContent = "Network error sending to tracker. Click 'Copy Summary' and send it to Mr. Smith.";
+  }
+}
+
+function copyReportSummary() {
+  if (!state.lastResult) return;
+  const p = buildTrackerPayload();
+  const txt = `${p.studentName} (${p.studentSection})\nScore: ${p.paperScore}\n${p.completedSummary}\n${p.mathSummary}\n${p.reflectionsSummary}\nCode: ${p.verificationStamp}`;
+  navigator.clipboard.writeText(txt).then(() => showToast("Diagnostic summary copied!"));
+}
+
+function resetExamProgress() {
+  if (!confirm("Clear all saved answers and start fresh?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+// =========================================================================
+// 11. PERIODIC TABLE MODAL (NO EN VALUES!) & TIMER
+// =========================================================================
+const PTABLE_DATA = [
+  [1,1,1,"H",1.01,"nonmetal"], [1,18,2,"He",4.00,"noble"],
+  [2,1,3,"Li",6.94,"metal"], [2,2,4,"Be",9.01,"metal"], [2,13,5,"B",10.81,"metalloid"], [2,14,6,"C",12.01,"nonmetal"], [2,15,7,"N",14.01,"nonmetal"], [2,16,8,"O",16.00,"nonmetal"], [2,17,9,"F",19.00,"nonmetal"], [2,18,10,"Ne",20.18,"noble"],
+  [3,1,11,"Na",22.99,"metal"], [3,2,12,"Mg",24.31,"metal"], [3,13,13,"Al",26.98,"metal"], [3,14,14,"Si",28.09,"metalloid"], [3,15,15,"P",30.97,"nonmetal"], [3,16,16,"S",32.06,"nonmetal"], [3,17,17,"Cl",35.45,"nonmetal"], [3,18,18,"Ar",39.95,"noble"],
+  [4,1,19,"K",39.10,"metal"], [4,2,20,"Ca",40.08,"metal"], [4,3,21,"Sc",44.96,"metal"], [4,4,22,"Ti",47.87,"metal"], [4,5,23,"V",50.94,"metal"], [4,6,24,"Cr",52.00,"metal"], [4,7,25,"Mn",54.94,"metal"], [4,8,26,"Fe",55.85,"metal"], [4,9,27,"Co",58.93,"metal"], [4,10,28,"Ni",58.69,"metal"], [4,11,29,"Cu",63.55,"metal"], [4,12,30,"Zn",65.38,"metal"], [4,13,31,"Ga",69.72,"metal"], [4,14,32,"Ge",72.63,"metalloid"], [4,15,33,"As",74.92,"metalloid"], [4,16,34,"Se",78.97,"nonmetal"], [4,17,35,"Br",79.90,"nonmetal"], [4,18,36,"Kr",83.80,"noble"],
+  [5,1,37,"Rb",85.47,"metal"], [5,2,38,"Sr",87.62,"metal"], [5,11,47,"Ag",107.87,"metal"], [5,17,53,"I",126.90,"nonmetal"], [5,18,54,"Xe",131.29,"noble"],
+  [6,1,55,"Cs",132.91,"metal"], [6,2,56,"Ba",137.33,"metal"], [6,11,79,"Au",196.97,"metal"], [6,14,82,"Pb",207.2,"metal"]
+];
+
+function buildPeriodicTable() {
+  const map = {};
+  PTABLE_DATA.forEach(e => map[`${e[0]}-${e[1]}`] = e);
+  let html = "";
+  for (let r = 1; r <= 6; r++) {
+    for (let c = 1; c <= 18; c++) {
+      const el = map[`${r}-${c}`];
+      if (!el) html += `<div class="pt-empty"></div>`;
+      else html += `<div class="pt-cell ${el[5]}"><div>${el[2]}</div><span class="pt-sym">${el[3]}</span><div>${el[4]}</div></div>`;
+    }
+  }
+  document.getElementById("ptableGrid").innerHTML = html;
+}
+function openPTable() { document.getElementById("ptableModal").classList.add("open"); }
+function closePTable() { document.getElementById("ptableModal").classList.remove("open"); }
+function toggleRefQuick() { document.getElementById("refBox").scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+function showToast(msg) {
+  const t = document.getElementById("toastBox");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+function startTimer() {
+  setInterval(() => {
+    if (!state.submitted) {
+      state.elapsedSec++;
+      if (state.elapsedSec % 10 === 0) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+    }
+    const m = String(Math.floor(state.elapsedSec / 60)).padStart(2, "0");
+    const s = String(state.elapsedSec % 60).padStart(2, "0");
+    document.getElementById("timerPill").textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+// =========================================================================
+// INIT
+// =========================================================================
+loadState();
+renderMC();
+renderFRQ();
+hydrateInputs();
+buildPeriodicTable();
+updateNavigatorAndProgress();
+if (state.submitted && state.lastResult) {
+  renderReportAndFeedback(state.lastResult);
+}
+startTimer();
+</script>
+</body>
+</html>
