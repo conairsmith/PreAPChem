@@ -619,7 +619,8 @@
     <div class="topbar-sub">Units 1 &amp; 2 Review Check &bull; Mirrors Real Midterm Concepts (80 Points Total)</div>
   </div>
   <div class="topbar-stats">
-    <span class="pill" id="progressPill">0 / 35 Answered</span>
+    <span class="pill" id="attemptPill">Attempt #1</span>
+    <span class="pill" id="progressPill">0 / 36 Answered</span>
     <span class="pill" id="timerPill">00:00</span>
     <button class="pill-btn secondary" type="button" onclick="openPTable()">Periodic Table</button>
     <button class="pill-btn secondary" type="button" onclick="toggleRefQuick()">Formulas</button>
@@ -636,7 +637,7 @@
     <div style="border-top:1px solid var(--border); padding-top:10px; font-size:0.78rem; color:var(--muted);">
       <div><span style="display:inline-block;width:10px;height:10px;background:#dbeafe;border:1px solid #3b82f6;border-radius:2px;"></span> Answered</div>
       <div style="margin-top:3px;"><span style="display:inline-block;width:12px;height:12px;background:#f59e0b;color:#fff;border-radius:50%;text-align:center;line-height:12px;font-size:9px;font-weight:700;">?</span> Marked Unsure</div>
-      <button class="btn-outline" type="button" style="width:100%; margin-top:10px; font-size:0.78rem;" onclick="resetExamProgress()">Reset My Answers</button>
+      <button class="btn-outline" type="button" style="width:100%; margin-top:10px; font-size:0.78rem;" onclick="startNewAttempt(false)">&#128260; New Attempt (Fresh Qs)</button>
     </div>
   </aside>
 
@@ -677,6 +678,10 @@
           <input type="text" id="studentReflectionInput" placeholder="Example: Coulomb's Law with ion size, or Lewis structures..." style="flex:1; min-width:220px;" />
           <button class="pill-btn" type="button" id="resendBtn" onclick="sendSubmissionToSheet(true)">Update / Re-send to Tracker</button>
           <button class="btn-outline" type="button" onclick="copyReportSummary()">Copy Summary</button>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+          <a id="openReviewHubBtn" class="btn-primary" style="text-decoration:none; display:inline-block; background:#1d4ed8;" href="./preap_chem_midterm_review.html" target="_blank">&#127919; Open My Personalized Review Hub</a>
+          <button class="btn-outline" type="button" style="border-color:#0f766e; color:#0f766e;" onclick="startNewAttempt(true)">&#128260; Retake Practice Midterm (New Questions)</button>
         </div>
       </div>
     </section>
@@ -1121,9 +1126,9 @@ const TBL_Q19 = `
 </table>`;
 
 // =========================================================================
-// 3. PART 1 MULTIPLE CHOICE DATA (20 QUESTIONS, MIRRORING REAL EXAM)
+// 3. PART 1 MULTIPLE CHOICE DATA (BASELINE + DETERMINISTIC PER-ATTEMPT GENERATOR)
 // =========================================================================
-const MC_QUESTIONS = [
+const BASELINE_MC_QUESTIONS = [
   {
     id: "Q1", kc: "KC1.1", pts: 2,
     prompt: 'Four particle models of matter at the same magnification are shown below. <span class="tv">Identify</span> which model shows a <strong>pure solid</strong> and <span class="tv">Select</span> the best description of its particles.',
@@ -1380,6 +1385,847 @@ const MC_QUESTIONS = [
     explain: "Moving down Group 2 (Mg &rarr; Ca &rarr; Sr), ionic radius increases. Sr2+ is largest, making distance r largest in SrO and electrostatic attraction F weakest (lowest melting point)."
   }
 ];
+
+function mulberry32(a) {
+  let t = a >>> 0;
+  return function () {
+    t += 0x6D2B79F5;
+    let r = Math.imul(t ^ (t >>> 15), t | 1);
+    r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function rngInt(rng, lo, hi) { return Math.floor(rng() * (hi - lo + 1)) + lo; }
+function rngPick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+function rngShuffle(rng, arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+  }
+  return copy;
+}
+function shuffleMCOptions(rng, items) {
+  const letters = ["A", "B", "C", "D"];
+  const shuffled = rngShuffle(rng, items);
+  let ans = "A";
+  const options = shuffled.map((it, idx) => {
+    if (it.correct) ans = letters[idx];
+    return { k: letters[idx], t: it.t };
+  });
+  return { options, ans };
+}
+
+function buildMCQuestions(seed, labVariant) {
+  if (!seed || seed === 0) {
+    return BASELINE_MC_QUESTIONS.map(q => ({
+      ...q,
+      options: q.options.map(o => ({ ...o }))
+    }));
+  }
+  const rng = mulberry32(seed);
+  const mc = [];
+
+  // Q1 (KC1.1): Shuffled 4-box particle models
+  (function () {
+    const boxDefs = [
+      {
+        key: "gas", label: "pure gas",
+        desc: "particles are far apart and move freely at high speed.",
+        inner: (ox) => `<g fill="#475569" stroke="#0f172a" stroke-width="0.9">
+          <circle cx="${ox+22}" cy="24" r="6.5"/><circle cx="${ox+82}" cy="28" r="6.5"/><circle cx="${ox+38}" cy="60" r="6.5"/><circle cx="${ox+78}" cy="64" r="6.5"/>
+        </g><g stroke="#0f172a" stroke-width="1.3">
+          <line x1="${ox+28}" y1="26" x2="${ox+48}" y2="33" marker-end="url(#q1dArr)"/>
+          <line x1="${ox+76}" y1="30" x2="${ox+58}" y2="42" marker-end="url(#q1dArr)"/>
+          <line x1="${ox+38}" y1="53" x2="${ox+26}" y2="36" marker-end="url(#q1dArr)"/>
+          <line x1="${ox+72}" y1="62" x2="${ox+54}" y2="54" marker-end="url(#q1dArr)"/>
+        </g>`
+      },
+      {
+        key: "solid", label: "pure solid",
+        desc: "particles are packed closely in fixed positions and only vibrate.",
+        inner: (ox) => {
+          let s = '<g fill="#475569" stroke="#0f172a" stroke-width="0.8">';
+          [22, 38, 54, 70].forEach(y => [20, 36, 52, 68, 84].forEach(dx => { s += `<circle cx="${ox+dx}" cy="${y}" r="7"/>`; }));
+          return s + '</g>';
+        }
+      },
+      {
+        key: "liquid", label: "pure liquid",
+        desc: "particles are close together, disordered, and slide past each other.",
+        inner: (ox) => `<g fill="#475569" stroke="#0f172a" stroke-width="0.8">
+          <circle cx="${ox+14}" cy="72" r="7"/><circle cx="${ox+30}" cy="70" r="7"/><circle cx="${ox+45}" cy="73" r="7"/><circle cx="${ox+61}" cy="71" r="7"/><circle cx="${ox+77}" cy="73" r="7"/><circle cx="${ox+94}" cy="71" r="7"/>
+          <circle cx="${ox+18}" cy="57" r="7"/><circle cx="${ox+35}" cy="55" r="7"/><circle cx="${ox+51}" cy="58" r="7"/><circle cx="${ox+67}" cy="56" r="7"/><circle cx="${ox+84}" cy="58" r="7"/><circle cx="${ox+98}" cy="56" r="7"/>
+          <circle cx="${ox+24}" cy="43" r="7"/><circle cx="${ox+42}" cy="41" r="7"/><circle cx="${ox+59}" cy="44" r="7"/><circle cx="${ox+76}" cy="42" r="7"/><circle cx="${ox+92}" cy="44" r="7"/>
+        </g>`
+      },
+      {
+        key: "mixture", label: "gas mixture of two different atoms",
+        desc: "two different types of atoms mix in the gas phase.",
+        inner: (ox) => `<g stroke="#0f172a" stroke-width="1">
+          <circle cx="${ox+22}" cy="24" r="7" fill="#475569"/><circle cx="${ox+85}" cy="60" r="7" fill="#475569"/>
+          <circle cx="${ox+68}" cy="23" r="6" fill="#e2e8f0"/><circle cx="${ox+34}" cy="62" r="6" fill="#e2e8f0"/><circle cx="${ox+55}" cy="44" r="6" fill="#e2e8f0"/>
+        </g>`
+      }
+    ];
+    const order = rngShuffle(rng, boxDefs);
+    const xs = [10, 150, 290, 430];
+    const svg = `<svg width="560" height="108" viewBox="0 0 560 108">
+      <defs><marker id="q1dArr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0f172a"/></marker></defs>
+      ${order.map((b, i) => `<rect x="${xs[i]}" y="6" width="110" height="76" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="${xs[i]+55}" y="98" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Model ${i+1}</text>${b.inner(xs[i])}`).join("")}
+    </svg>`;
+    const targetIdx = rngInt(rng, 0, 2); // solid, liquid, or gas (exclude mixture edge ambiguity)
+    const nonMixTargets = order.map((b, i) => ({ b, num: i + 1 })).filter(x => x.b.key !== "mixture");
+    const target = nonMixTargets[targetIdx];
+    const pack = shuffleMCOptions(rng, order.map((b, i) => ({
+      t: `Model ${i+1} &mdash; ${b.desc}`,
+      correct: i + 1 === target.num
+    })));
+    mc.push({
+      id: "Q1", kc: "KC1.1", pts: 2,
+      prompt: `Four particle models of matter at the same magnification are shown below. <span class="tv">Identify</span> which model shows a <strong>${target.b.label}</strong> and <span class="tv">Select</span> the best description of its particles.`,
+      visual: svg, fullWidthVisual: true,
+      options: pack.options, ans: pack.ans,
+      explain: `Model ${target.num} shows a ${target.b.label}: ${target.b.desc}`
+    });
+  })();
+
+  // Q2 (KC1.1): Density graph with clean integer ticks
+  (function () {
+    const sets = [
+      { d: [3.2, 1.6, 0.8], yMax: 64, distract: ["0.63 g/mL", "0.80 g/mL", "1.6 g/mL", "3.2 g/mL"] },
+      { d: [2.4, 1.2, 0.6], yMax: 48, distract: ["0.60 g/mL", "0.83 g/mL", "1.2 g/mL", "2.4 g/mL"] },
+      { d: [3.6, 1.8, 0.6], yMax: 72, distract: ["0.56 g/mL", "0.60 g/mL", "1.8 g/mL", "3.6 g/mL"] },
+      { d: [4.0, 2.0, 0.5], yMax: 80, distract: ["0.50 g/mL", "1.0 g/mL", "2.0 g/mL", "4.0 g/mL"] }
+    ];
+    const s = rngPick(rng, sets);
+    const targetIdx = rngPick(rng, [0, 1, 2]);
+    const names = ["Liquid A", "Liquid B", "Liquid C"];
+    const targetName = names[targetIdx];
+    const targetD = s.d[targetIdx];
+    const toY = (m) => (146 - (m / s.yMax) * 128).toFixed(1);
+    const svg = `<svg width="270" height="182" viewBox="0 0 270 182">
+      <g stroke="#cbd5e1" stroke-width="0.8">
+        <line x1="48" y1="18" x2="232" y2="18"/><line x1="48" y1="50" x2="232" y2="50"/>
+        <line x1="48" y1="82" x2="232" y2="82"/><line x1="48" y1="114" x2="232" y2="114"/>
+        <line x1="94" y1="18" x2="94" y2="146"/><line x1="140" y1="18" x2="140" y2="146"/>
+        <line x1="186" y1="18" x2="186" y2="146"/><line x1="232" y1="18" x2="232" y2="146"/>
+      </g>
+      <line x1="48" y1="18" x2="48" y2="146" stroke="#0f172a" stroke-width="1.6"/>
+      <line x1="48" y1="146" x2="235" y2="146" stroke="#0f172a" stroke-width="1.6"/>
+      <g font-size="9.5" text-anchor="end" fill="#334155">
+        <text x="43" y="149">0</text><text x="43" y="117">${s.yMax/4}</text><text x="43" y="85">${s.yMax/2}</text><text x="43" y="53">${s.yMax*3/4}</text><text x="43" y="21">${s.yMax}</text>
+      </g>
+      <g font-size="9.5" text-anchor="middle" fill="#334155">
+        <text x="48" y="158">0</text><text x="94" y="158">5</text><text x="140" y="158">10</text><text x="186" y="158">15</text><text x="232" y="158">20</text>
+      </g>
+      <text x="140" y="174" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">Volume (mL)</text>
+      <text x="14" y="82" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a" transform="rotate(-90,14,82)">Mass (g)</text>
+      <line x1="48" y1="146" x2="232" y2="${toY(s.d[0]*20)}" stroke="#0f172a" stroke-width="2.1"/>
+      <circle cx="140" cy="${toY(s.d[0]*10)}" r="3.5" fill="#0f172a"/><circle cx="232" cy="${toY(s.d[0]*20)}" r="3.5" fill="#0f172a"/>
+      <text x="172" y="${Math.max(28, Number(toY(s.d[0]*20))+22)}" font-size="9.5" font-weight="bold" fill="#0f172a">Liquid A</text>
+      <line x1="48" y1="146" x2="232" y2="${toY(s.d[1]*20)}" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="5,3"/>
+      <circle cx="140" cy="${toY(s.d[1]*10)}" r="3.5" fill="#1d4ed8"/><circle cx="232" cy="${toY(s.d[1]*20)}" r="3.5" fill="#1d4ed8"/>
+      <text x="186" y="${Number(toY(s.d[1]*20))-7}" font-size="9.5" font-weight="bold" fill="#1d4ed8">Liquid B</text>
+      <line x1="48" y1="146" x2="232" y2="${toY(s.d[2]*20)}" stroke="#64748b" stroke-width="2"/>
+      <circle cx="140" cy="${toY(s.d[2]*10)}" r="3.5" fill="#64748b"/><circle cx="232" cy="${toY(s.d[2]*20)}" r="3.5" fill="#64748b"/>
+      <text x="186" y="${Math.min(141, Number(toY(s.d[2]*20))+14)}" font-size="9.5" font-weight="bold" fill="#475569">Liquid C</text>
+    </svg>`;
+    const targetStr = targetD.toFixed(targetD === 0.5 || targetD === 0.8 || targetD === 0.6 ? 2 : 1) + " g/mL";
+    const opts = s.distract.map(txt => ({
+      t: txt,
+      correct: Math.abs(parseFloat(txt) - targetD) < 0.01
+    }));
+    const pack = shuffleMCOptions(rng, opts);
+    mc.push({
+      id: "Q2", kc: "KC1.1", pts: 2,
+      prompt: `A student measures the mass and volume of three pure liquids and plots the data. <span class="tv">Analyze</span> the graph to <span class="tv">Determine</span> the density of <strong>${targetName}</strong>.`,
+      visual: svg, options: pack.options, ans: pack.ans,
+      explain: `On ${targetName}'s line, at V = 20 mL, mass = ${(targetD*20).toFixed(0)} g. D = m / V = ${(targetD*20).toFixed(0)} g / 20 mL = ${targetStr}.`
+    });
+  })();
+
+  // Q3 (KC1.2): Hot metal in cool water thermal equilibrium
+  (function () {
+    const metals = [
+      { name: "aluminum", c: "0.90" },
+      { name: "iron", c: "0.45" },
+      { name: "brass", c: "0.38" },
+      { name: "silver", c: "0.24" }
+    ];
+    const met = rngPick(rng, metals);
+    const mass = rngPick(rng, [80, 100, 120, 150]);
+    const tHot = rngPick(rng, [76, 82, 88, 94]);
+    const tCold = rngPick(rng, [14, 16, 18, 20]);
+    const avg = ((tHot + tCold) / 2).toFixed(1);
+    const pack = shuffleMCOptions(rng, [
+      { t: `Heat moves from the water to the ${met.name}, and the final temperature is ${avg}&deg;C.`, correct: false },
+      { t: `Heat moves from the ${met.name} to the water, and the final temperature is closer to ${tCold}&deg;C than ${tHot}&deg;C.`, correct: true },
+      { t: `Heat moves from the ${met.name} to the water, and the final temperature is closer to ${tHot}&deg;C than ${tCold}&deg;C.`, correct: false },
+      { t: `The final temperature stays at ${tHot}&deg;C because metals lose heat more slowly than water.`, correct: false }
+    ]);
+    mc.push({
+      id: "Q3", kc: "KC1.2", pts: 2,
+      prompt: `A ${mass} g block of hot ${met.name} at ${tHot}&deg;C (c = ${met.c} J/(g&middot;&deg;C)) is placed into ${mass} g of cool water at ${tCold}&deg;C (c = 4.18 J/(g&middot;&deg;C)) inside an insulated cup. <span class="tv">Select</span> the statement that is true at thermal equilibrium.`,
+      options: pack.options, ans: pack.ans,
+      explain: `Heat flows from hot (${met.name}) to cold (water). Because water has a much higher specific heat (4.18 vs. ${met.c}), its temperature changes much less, so T_final ends closer to ${tCold}&deg;C.`
+    });
+  })();
+
+  // Q4 & Q5 (KC1.2): Shared Heating or Cooling Curve
+  (function () {
+    const isHeating = rng() < 0.5;
+    const tPair = rngPick(rng, [{ low: 40, high: 110 }, { low: 15, high: 85 }, { low: 25, high: 95 }, { low: -10, high: 65 }]);
+    const poly = isHeating
+      ? "70,128 108,102 184,102 235,46 320,46 364,22"
+      : "70,22 108,46 184,46 235,102 320,102 364,128";
+    const labels = isHeating
+      ? `<text x="82" y="114" font-size="11" font-weight="bold" fill="#0f172a">I</text>
+         <text x="146" y="96" font-size="11" font-weight="bold" fill="#0f172a">II</text>
+         <text x="200" y="72" font-size="11" font-weight="bold" fill="#0f172a">III</text>
+         <text x="277" y="40" font-size="11" font-weight="bold" fill="#0f172a">IV</text>
+         <text x="348" y="40" font-size="11" font-weight="bold" fill="#0f172a">V</text>`
+      : `<text x="95" y="29" font-size="11" font-weight="bold" fill="#0f172a">I</text>
+         <text x="146" y="40" font-size="11" font-weight="bold" fill="#0f172a">II</text>
+         <text x="216" y="70" font-size="11" font-weight="bold" fill="#0f172a">III</text>
+         <text x="277" y="96" font-size="11" font-weight="bold" fill="#0f172a">IV</text>
+         <text x="348" y="114" font-size="11" font-weight="bold" fill="#0f172a">V</text>`;
+    const svg = `<svg width="410" height="170" viewBox="0 0 410 170">
+      <line x1="58" y1="14" x2="58" y2="140" stroke="#0f172a" stroke-width="1.6"/>
+      <line x1="58" y1="140" x2="385" y2="140" stroke="#0f172a" stroke-width="1.6"/>
+      <line x1="58" y1="46" x2="${isHeating?235:108}" y2="46" stroke="#94a3b8" stroke-dasharray="3,3"/>
+      <line x1="58" y1="102" x2="${isHeating?108:235}" y2="102" stroke="#94a3b8" stroke-dasharray="3,3"/>
+      <text x="52" y="49" font-size="9.5" text-anchor="end" fill="#334155">${tPair.high}&deg;C</text>
+      <text x="52" y="105" font-size="9.5" text-anchor="end" fill="#334155">${tPair.low}&deg;C</text>
+      <text x="220" y="158" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">${isHeating ? "Heating Time (minutes)" : "Cooling Time (minutes)"}</text>
+      <text x="15" y="78" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a" transform="rotate(-90,15,78)">Temperature (&deg;C)</text>
+      <polyline points="${poly}" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+      ${labels}
+    </svg>`;
+    const askPlateaus = rng() < 0.5;
+    const p4 = shuffleMCOptions(rng, [
+      { t: "Segments I and III", correct: false },
+      { t: "Segments II and IV", correct: askPlateaus },
+      { t: "Segments I, III, and V", correct: !askPlateaus },
+      { t: "Segments IV and V", correct: false }
+    ]);
+    mc.push({
+      id: "Q4", kc: "KC1.2", pts: 2,
+      prompt: `<strong>Use the ${isHeating ? "heating" : "cooling"} curve below (pure substance ${isHeating ? "heated" : "cooled"} at a constant rate).</strong> <span class="tv">Identify</span> the segments where average kinetic energy ${askPlateaus ? "stays constant while potential energy changes" : "is changing"}.`,
+      visual: svg, fullWidthVisual: true,
+      options: p4.options, ans: p4.ans,
+      explain: askPlateaus
+        ? "On flat plateaus (II and IV), temperature is constant, so average kinetic energy stays constant while potential energy changes during phase change."
+        : "On sloped segments (I, III, and V), temperature changes, so average kinetic energy (particle speed) is changing."
+    });
+
+    const segChoice = rngPick(rng, ["II", "IV"]);
+    const segTemp = isHeating ? (segChoice === "II" ? tPair.low : tPair.high) : (segChoice === "II" ? tPair.high : tPair.low);
+    const p5Correct = isHeating
+      ? (segChoice === "II"
+          ? "Intermolecular attractions are overcome as solid melts into liquid while average particle speed stays constant."
+          : "Intermolecular attractions are broken as liquid boils into gas while average particle speed stays constant.")
+      : (segChoice === "II"
+          ? "Intermolecular attractions pull gas particles closer together into a liquid while average particle speed stays constant."
+          : "Intermolecular attractions pull liquid particles into an ordered solid while average particle speed stays constant.");
+    const p5WrongMove = isHeating
+      ? "Particles move faster and faster as temperature rises rapidly."
+      : "Particles move slower and slower as temperature drops rapidly.";
+    const p5WrongOpp = isHeating
+      ? "Intermolecular attractions pull gas particles closer together into a solid."
+      : "Particles break their attractions and spread farther apart into a gas.";
+    const p5 = shuffleMCOptions(rng, [
+      { t: p5WrongMove, correct: false },
+      { t: "Covalent bonds form or break between separate atoms to make a new element.", correct: false },
+      { t: p5Correct, correct: true },
+      { t: p5WrongOpp, correct: false }
+    ]);
+    mc.push({
+      id: "Q5", kc: "KC1.2", pts: 2,
+      prompt: `Look at the same ${isHeating ? "heating" : "cooling"} curve above. <span class="tv">Explain</span> what happens at the particle level during <strong>Segment ${segChoice}</strong> (${segTemp}&deg;C) as heat ${isHeating ? "enters" : "leaves"} the substance.`,
+      options: p5.options, ans: p5.ans,
+      explain: `Segment ${segChoice} is a constant-temperature phase change plateau (${segTemp}&deg;C): ${p5Correct}`
+    });
+  })();
+
+  // Q6 (KC1.3): Sealed rigid flask KMT (heating or cooling)
+  (function () {
+    const scenario = rngPick(rng, [
+      { gas: "neon", t1: 60, t2: 5, heat: false },
+      { gas: "argon", t1: 80, t2: 10, heat: false },
+      { gas: "helium", t1: 15, t2: 75, heat: true },
+      { gas: "nitrogen", t1: 10, t2: 90, heat: true }
+    ]);
+    const longL = `<circle cx="28" cy="24" r="4.5" fill="#1d4ed8"/><line x1="33" y1="26" x2="56" y2="35" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6dArr)"/>
+      <circle cx="88" cy="25" r="4.5" fill="#1d4ed8"/><line x1="83" y1="27" x2="62" y2="17" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6dArr)"/>
+      <circle cx="42" cy="66" r="4.5" fill="#1d4ed8"/><line x1="45" y1="61" x2="62" y2="41" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6dArr)"/>
+      <circle cx="85" cy="64" r="4.5" fill="#1d4ed8"/><line x1="80" y1="62" x2="58" y2="54" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6dArr)"/>`;
+    const shortR = `<circle cx="162" cy="25" r="4.5" fill="#1d4ed8"/><line x1="167" y1="26" x2="177" y2="30" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6dArr)"/>
+      <circle cx="212" cy="28" r="4.5" fill="#1d4ed8"/><line x1="207" y1="28" x2="197" y2="23" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6dArr)"/>
+      <circle cx="180" cy="60" r="4.5" fill="#1d4ed8"/><line x1="183" y1="55" x2="189" y2="46" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6dArr)"/>
+      <circle cx="216" cy="64" r="4.5" fill="#1d4ed8"/><line x1="211" y1="62" x2="201" y2="57" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6dArr)"/>`;
+    const shortL = `<circle cx="30" cy="25" r="4.5" fill="#1d4ed8"/><line x1="35" y1="26" x2="45" y2="30" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6dArr)"/>
+      <circle cx="80" cy="28" r="4.5" fill="#1d4ed8"/><line x1="75" y1="28" x2="65" y2="23" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6dArr)"/>
+      <circle cx="48" cy="60" r="4.5" fill="#1d4ed8"/><line x1="51" y1="55" x2="57" y2="46" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6dArr)"/>
+      <circle cx="84" cy="64" r="4.5" fill="#1d4ed8"/><line x1="79" y1="62" x2="69" y2="57" stroke="#0f172a" stroke-width="1.3" marker-end="url(#q6dArr)"/>`;
+    const longR = `<circle cx="160" cy="24" r="4.5" fill="#1d4ed8"/><line x1="165" y1="26" x2="188" y2="35" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6dArr)"/>
+      <circle cx="220" cy="25" r="4.5" fill="#1d4ed8"/><line x1="215" y1="27" x2="194" y2="17" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6dArr)"/>
+      <circle cx="174" cy="66" r="4.5" fill="#1d4ed8"/><line x1="177" y1="61" x2="194" y2="41" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6dArr)"/>
+      <circle cx="217" cy="64" r="4.5" fill="#1d4ed8"/><line x1="212" y1="62" x2="190" y2="54" stroke="#0f172a" stroke-width="1.5" marker-end="url(#q6dArr)"/>`;
+    const svg = `<svg width="248" height="108" viewBox="0 0 248 108">
+      <defs><marker id="q6dArr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0f172a"/></marker></defs>
+      <rect x="10" y="8" width="95" height="72" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+      <text x="57" y="96" font-size="10.5" font-weight="bold" text-anchor="middle">${scenario.t1}&deg;C</text>
+      ${scenario.heat ? shortL : longL}
+      <text x="124" y="47" font-size="16" font-weight="bold" text-anchor="middle">&rarr;</text>
+      <rect x="142" y="8" width="95" height="72" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+      <text x="189" y="96" font-size="10.5" font-weight="bold" text-anchor="middle">${scenario.t2}&deg;C</text>
+      ${scenario.heat ? longR : shortR}
+    </svg>`;
+    const pack = shuffleMCOptions(rng, [
+      { t: scenario.heat ? `New ${scenario.gas} particles appear as temperature rises.` : `Some ${scenario.gas} particles disappear when the flask cools.`, correct: false },
+      { t: `The ${scenario.gas} particles themselves change size as temperature changes.`, correct: false },
+      { t: scenario.heat ? `The particles move faster and hit the flask walls more often and with greater force.` : `The particles move slower and hit the flask walls less often and with less force.`, correct: true },
+      { t: `The rigid glass container changes volume to match the new temperature.`, correct: false }
+    ]);
+    mc.push({
+      id: "Q6", kc: "KC1.3", pts: 2,
+      prompt: `A sealed, rigid glass flask containing ${scenario.gas} gas is ${scenario.heat ? "heated" : "cooled"} from ${scenario.t1}&deg;C to ${scenario.t2}&deg;C. <span class="tv">Explain</span> why the gas pressure inside the flask ${scenario.heat ? "increases" : "decreases"}.`,
+      visual: svg, options: pack.options, ans: pack.ans,
+      explain: scenario.heat
+        ? "Higher temperature increases average kinetic energy: faster gas particles collide with the fixed walls more frequently and with greater force."
+        : "Lower temperature lowers average kinetic energy: slower gas particles collide with the fixed walls less frequently and with less force."
+    });
+  })();
+
+  // Q7 (KC1.3): Boyle's Law P vs V graph (never PV=8)
+  (function () {
+    const sets = [
+      { pv: 12, maxV: 8, maxP: 6, pts: [[2,6],[4,3],[6,2]], qV1: 2, qV2: 6, ansP: 2, opts: ["2 atm","3 atm","4 atm","6 atm"] },
+      { pv: 16, maxV: 8, maxP: 8, pts: [[2,8],[4,4],[8,2]], qV1: 2, qV2: 8, ansP: 2, opts: ["2 atm","4 atm","6 atm","8 atm"] },
+      { pv: 18, maxV: 9, maxP: 6, pts: [[3,6],[6,3],[9,2]], qV1: 3, qV2: 6, ansP: 3, opts: ["2 atm","3 atm","4 atm","6 atm"] },
+      { pv: 24, maxV: 8, maxP: 8, pts: [[3,8],[4,6],[6,4],[8,3]], qV1: 4, qV2: 8, ansP: 3, opts: ["2 atm","3 atm","4 atm","6 atm"] }
+    ];
+    const s = rngPick(rng, sets);
+    const px = (v) => (42 + (v / s.maxV) * 180).toFixed(1);
+    const py = (p) => (124 - (p / s.maxP) * 108).toFixed(1);
+    let pathD = "";
+    for (let v = s.pts[0][0]; v <= s.pts[s.pts.length-1][0]; v += 0.25) {
+      const p = s.pv / v;
+      pathD += (v === s.pts[0][0] ? "M " : " L ") + `${px(v)} ${py(p)}`;
+    }
+    const svg = `<svg width="250" height="156" viewBox="0 0 250 156">
+      <g stroke="#cbd5e1" stroke-width="0.8">
+        ${[0.25,0.5,0.75,1].map(f => `<line x1="42" y1="${124-f*108}" x2="222" y2="${124-f*108}"/><line x1="${42+f*180}" y1="16" x2="${42+f*180}" y2="124"/>`).join("")}
+      </g>
+      <line x1="42" y1="16" x2="42" y2="124" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="42" y1="124" x2="225" y2="124" stroke="#0f172a" stroke-width="1.5"/>
+      <g font-size="9" text-anchor="end" fill="#334155">
+        <text x="37" y="127">0</text><text x="37" y="100">${s.maxP*0.25}</text><text x="37" y="73">${s.maxP*0.5}</text><text x="37" y="46">${s.maxP*0.75}</text><text x="37" y="19">${s.maxP}</text>
+      </g>
+      <g font-size="9" text-anchor="middle" fill="#334155">
+        <text x="42" y="136">0</text><text x="87" y="136">${s.maxV*0.25}</text><text x="132" y="136">${s.maxV*0.5}</text><text x="177" y="136">${s.maxV*0.75}</text><text x="222" y="136">${s.maxV}</text>
+      </g>
+      <text x="132" y="150" font-size="9.5" font-weight="bold" text-anchor="middle">Volume (L)</text>
+      <text x="13" y="72" font-size="9.5" font-weight="bold" text-anchor="middle" transform="rotate(-90,13,72)">Pressure (atm)</text>
+      <path d="${pathD}" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+      ${s.pts.map(pt => `<circle cx="${px(pt[0])}" cy="${py(pt[1])}" r="3.8" fill="#0f172a"/>`).join("")}
+    </svg>`;
+    const pack = shuffleMCOptions(rng, s.opts.map(txt => ({ t: txt, correct: parseInt(txt, 10) === s.ansP })));
+    mc.push({
+      id: "Q7", kc: "KC1.3", pts: 2,
+      prompt: `A student lets a trapped gas expand in a cylinder at constant temperature and plots the Pressure vs. Volume graph. <span class="tv">Analyze</span> the graph to <span class="tv">Determine</span> the pressure when the volume increases from ${s.qV1} L to ${s.qV2} L.`,
+      visual: svg, options: pack.options, ans: pack.ans,
+      explain: `Reading V = ${s.qV2} L gives P = ${s.ansP} atm (Boyle's Law: P1V1 = ${s.pv}, so P2 = ${s.pv} / ${s.qV2} = ${s.ansP} atm).`
+    });
+  })();
+
+  // Q8 (KC1.3): V or P vs Celsius graph (not zero at 0 C)
+  (function () {
+    const isVol = rng() < 0.5;
+    const svg = `<svg width="250" height="145" viewBox="0 0 250 145">
+      <g stroke="#cbd5e1" stroke-width="0.8">
+        <line x1="45" y1="15" x2="225" y2="15"/><line x1="45" y1="41" x2="225" y2="41"/>
+        <line x1="45" y1="67" x2="225" y2="67"/><line x1="45" y1="93" x2="225" y2="93"/>
+        <line x1="105" y1="15" x2="105" y2="117"/><line x1="165" y1="15" x2="165" y2="117"/><line x1="225" y1="15" x2="225" y2="117"/>
+      </g>
+      <line x1="105" y1="12" x2="105" y2="117" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="45" y1="117" x2="228" y2="117" stroke="#0f172a" stroke-width="1.5"/>
+      <g font-size="9" text-anchor="middle" fill="#334155">
+        <text x="45" y="128">-40</text><text x="105" y="128">0</text><text x="165" y="128">40</text><text x="225" y="128">80</text>
+      </g>
+      <text x="40" y="120" font-size="9" text-anchor="end">0 ${isVol ? "mL" : "atm"}</text>
+      <text x="136" y="141" font-size="9.5" font-weight="bold" text-anchor="middle">Temperature (&deg;C)</text>
+      <text x="14" y="65" font-size="9.5" font-weight="bold" text-anchor="middle" transform="rotate(-90,14,65)">${isVol ? "Volume (mL)" : "Pressure (atm)"}</text>
+      <line x1="55" y1="66" x2="215" y2="28" stroke="#1d4ed8" stroke-width="2.2"/>
+      <circle cx="105" cy="54" r="3.6" fill="#0f172a"/><circle cx="165" cy="40" r="3.6" fill="#0f172a"/>
+    </svg>`;
+    const prop = isVol ? "volume" : "pressure";
+    const pack = shuffleMCOptions(rng, [
+      { t: `0&deg;C is 273 K, not absolute zero; gas particles still move and collide with walls.`, correct: true },
+      { t: `Gas ${prop} never depends on temperature.`, correct: false },
+      { t: `Gas particles stop moving completely at 0&deg;C.`, correct: false },
+      { t: `Gas particles turn into a zero-volume liquid at 0&deg;C.`, correct: false }
+    ]);
+    mc.push({
+      id: "Q8", kc: "KC1.3", pts: 2,
+      prompt: `A student measures the ${prop} of a trapped gas sample across Celsius temperatures. <span class="tv">Explain</span> why the gas ${prop} is <strong>not zero</strong> at 0&deg;C.`,
+      visual: svg, options: pack.options, ans: pack.ans,
+      explain: `Absolute zero is 0 K (&minus;273&deg;C), not 0&deg;C. At 0&deg;C (273 K), particles still have kinetic energy and strike the container walls.`
+    });
+  })();
+
+  // Q9 (KC2.1): Gas mixture partial pressure (no legend counts, avoid 6 He + 4 N2 @ 2.0)
+  (function () {
+    const scenarios = [
+      { gA: "Ar", gAhtml: "Ar", gB: "O<sub>2</sub>", gBsvg: 'O<tspan dy="3" font-size="8">2</tspan>', nA: 5, nB: 3, pTot: 4.0, askB: true },
+      { gA: "Ne", gAhtml: "Ne", gB: "N<sub>2</sub>", gBsvg: 'N<tspan dy="3" font-size="8">2</tspan>', nA: 6, nB: 2, pTot: 4.0, askB: true },
+      { gA: "Kr", gAhtml: "Kr", gB: "CO<sub>2</sub>", gBsvg: 'CO<tspan dy="3" font-size="8">2</tspan>', nA: 7, nB: 3, pTot: 5.0, askB: true },
+      { gA: "Xe", gAhtml: "Xe", gB: "CH<sub>4</sub>", gBsvg: 'CH<tspan dy="3" font-size="8">4</tspan>', nA: 6, nB: 4, pTot: 5.0, askB: false },
+      { gA: "Ar", gAhtml: "Ar", gB: "O<sub>2</sub>", gBsvg: 'O<tspan dy="3" font-size="8">2</tspan>', nA: 7, nB: 5, pTot: 6.0, askB: true }
+    ];
+    const s = rngPick(rng, scenarios);
+    const grid = [[24,22],[52,24],[80,22],[108,24],[26,52],[54,50],[82,52],[110,50],[24,80],[52,78],[80,80],[108,78]];
+    const slots = rngShuffle(rng, grid).slice(0, s.nA + s.nB);
+    const ptsA = slots.slice(0, s.nA);
+    const ptsB = slots.slice(s.nA);
+    const svg = `<svg width="240" height="108" viewBox="0 0 240 108">
+      <rect x="8" y="8" width="124" height="88" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+      <g fill="#1e293b">${ptsA.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5.8"/>`).join("")}</g>
+      <g fill="#fff" stroke="#0f172a" stroke-width="1.6">${ptsB.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5.8"/>`).join("")}</g>
+      <circle cx="154" cy="36" r="6" fill="#1e293b"/><text x="167" y="40" font-size="11">= ${s.gA}</text>
+      <circle cx="154" cy="64" r="6" fill="#fff" stroke="#0f172a" stroke-width="1.6"/><text x="167" y="68" font-size="11">= ${s.gBsvg}</text>
+    </svg>`;
+    const nTot = s.nA + s.nB;
+    const nTarg = s.askB ? s.nB : s.nA;
+    const nOther = s.askB ? s.nA : s.nB;
+    const ansNum = (nTarg / nTot) * s.pTot;
+    const otherNum = (nOther / nTot) * s.pTot;
+    const ratioNum = nTarg / nTot;
+    const pack = shuffleMCOptions(rng, [
+      { t: `${ratioNum.toFixed(2)} atm`, correct: false },
+      { t: `${ansNum.toFixed(1)} atm`, correct: true },
+      { t: `${otherNum.toFixed(1)} atm`, correct: false },
+      { t: `${s.pTot.toFixed(1)} atm`, correct: false }
+    ]);
+    const targHtml = s.askB ? s.gB : s.gAhtml;
+    mc.push({
+      id: "Q9", kc: "KC2.1", pts: 2,
+      prompt: `The container holds a mixture of ${s.gAhtml} and ${s.gB} gases at a total pressure of <strong>${s.pTot.toFixed(1)} atm</strong>. <span class="tv">Calculate</span> the partial pressure of <strong>${targHtml}</strong> gas.`,
+      visual: svg, options: pack.options, ans: pack.ans,
+      explain: `Count the particles: ${s.nB} open (${s.gB}) + ${s.nA} dark (${s.gA}) = ${nTot} total. P(${targHtml}) = (${nTarg} / ${nTot}) &times; ${s.pTot.toFixed(1)} atm = ${ansNum.toFixed(1)} atm.`
+    });
+  })();
+
+  // Q10 (KC2.1): Paper chromatography
+  (function () {
+    const combos = [
+      { mix: ["P", "R"], ys: [88, 36], most: "Dye R", least: "Dye P", other1: ["P","Q"], other2: ["Q","R"] },
+      { mix: ["P", "Q"], ys: [88, 62], most: "Dye Q", least: "Dye P", other1: ["P","R"], other2: ["Q","R"] },
+      { mix: ["Q", "R"], ys: [62, 36], most: "Dye R", least: "Dye Q", other1: ["P","R"], other2: ["P","Q"] }
+    ];
+    const c = rngPick(rng, combos);
+    const askMost = rng() < 0.5;
+    const svg = `<svg width="248" height="142" viewBox="0 0 248 142">
+      <rect x="20" y="8" width="208" height="116" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+      <line x1="20" y1="22" x2="228" y2="22" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <text x="223" y="19" font-size="8.5" text-anchor="end" fill="#334155">Solvent front</text>
+      <line x1="20" y1="108" x2="228" y2="108" stroke="#1e293b" stroke-width="1.2"/>
+      <circle cx="52" cy="${c.ys[0]}" r="6" fill="#1d4ed8"/><circle cx="52" cy="${c.ys[1]}" r="6" fill="#1d4ed8"/>
+      <circle cx="104" cy="88" r="6" fill="#64748b"/>
+      <circle cx="152" cy="62" r="6" fill="#64748b"/>
+      <circle cx="200" cy="36" r="6" fill="#64748b"/>
+      <g font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">
+        <text x="52" y="136">Mix M</text><text x="104" y="136">Dye P</text><text x="152" y="136">Dye Q</text><text x="200" y="136">Dye R</text>
+      </g>
+    </svg>`;
+    const polWord = askMost ? "most polar" : "least polar";
+    const rightDye = askMost ? c.most : c.least;
+    const wrongDye = askMost ? c.least : c.most;
+    const pack = shuffleMCOptions(rng, [
+      { t: `Dyes ${c.mix[0]} and ${c.mix[1]}; ${rightDye} is ${polWord}.`, correct: true },
+      { t: `Dyes ${c.mix[0]} and ${c.mix[1]}; ${wrongDye} is ${polWord}.`, correct: false },
+      { t: `Dyes ${c.other1[0]} and ${c.other1[1]}; Dye ${c.other1[0]} is ${polWord}.`, correct: false },
+      { t: `Dyes ${c.other2[0]} and ${c.other2[1]}; Dye ${c.other2[1]} is ${polWord}.`, correct: false }
+    ]);
+    mc.push({
+      id: "Q10", kc: "KC2.1", pts: 2,
+      prompt: `A student tests an unknown ink (<strong>Mix M</strong>) by paper chromatography using water (a polar solvent). <span class="tv">Analyze</span> the chromatogram to <span class="tv">Identify</span> which dyes are in Mix M and which of those dyes is <strong>${polWord}</strong>.`,
+      visual: svg, options: pack.options, ans: pack.ans,
+      explain: `Mix M's two spots line up horizontally with Dye ${c.mix[0]} and Dye ${c.mix[1]}. In polar water, more polar dyes travel higher up the paper.`
+    });
+  })();
+
+  // Q11 (KC2.1): Physical vs chemical particle diagram
+  (function () {
+    const physIsX = rng() < 0.5;
+    const liqMols = (ox) => `
+      <circle cx="${ox+22}" cy="66" r="5" fill="#334155"/><circle cx="${ox+16}" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+28}" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+22}" cy="59" r="2.6" fill="#fff" stroke="#0f172a"/>
+      <circle cx="${ox+48}" cy="64" r="5" fill="#334155"/><circle cx="${ox+42}" cy="70" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+54}" cy="70" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+48}" cy="57" r="2.6" fill="#fff" stroke="#0f172a"/>
+      <circle cx="${ox+75}" cy="66" r="5" fill="#334155"/><circle cx="${ox+69}" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+81}" cy="72" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+75}" cy="59" r="2.6" fill="#fff" stroke="#0f172a"/>`;
+    const chemAfter = (ox) => `
+      <circle cx="${ox+24}" cy="36" r="5" fill="#334155"/><circle cx="${ox+33}" cy="36" r="5" fill="#334155"/>
+      <circle cx="${ox+64}" cy="66" r="3" fill="#fff" stroke="#0f172a"/><circle cx="${ox+70}" cy="66" r="3" fill="#fff" stroke="#0f172a"/>
+      <circle cx="${ox+22}" cy="64" r="3" fill="#fff" stroke="#0f172a"/><circle cx="${ox+28}" cy="64" r="3" fill="#fff" stroke="#0f172a"/>
+      <circle cx="${ox+62}" cy="38" r="3" fill="#fff" stroke="#0f172a"/><circle cx="${ox+68}" cy="38" r="3" fill="#fff" stroke="#0f172a"/>`;
+    const physAfter = (ox) => `
+      <circle cx="${ox+24}" cy="36" r="5" fill="#334155"/><circle cx="${ox+18}" cy="42" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+30}" cy="42" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+24}" cy="29" r="2.6" fill="#fff" stroke="#0f172a"/>
+      <circle cx="${ox+72}" cy="40" r="5" fill="#334155"/><circle cx="${ox+66}" cy="46" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+78}" cy="46" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+72}" cy="33" r="2.6" fill="#fff" stroke="#0f172a"/>
+      <circle cx="${ox+46}" cy="68" r="5" fill="#334155"/><circle cx="${ox+40}" cy="74" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+52}" cy="74" r="2.6" fill="#fff" stroke="#0f172a"/><circle cx="${ox+46}" cy="61" r="2.6" fill="#fff" stroke="#0f172a"/>`;
+    const svg = `<svg width="540" height="94" viewBox="0 0 540 94">
+      <text x="130" y="14" font-size="11" font-weight="bold" text-anchor="middle">Diagram X</text>
+      <rect x="10" y="21" width="98" height="65" fill="#fff" stroke="#1e293b" stroke-width="1.3"/>${liqMols(10)}
+      <text x="130" y="57" font-size="16" font-weight="bold" text-anchor="middle">&rarr;</text>
+      <rect x="152" y="21" width="98" height="65" fill="#fff" stroke="#1e293b" stroke-width="1.3"/>${physIsX ? physAfter(152) : chemAfter(152)}
+      <line x1="270" y1="8" x2="270" y2="88" stroke="#cbd5e1" stroke-width="1.5"/>
+      <text x="410" y="14" font-size="11" font-weight="bold" text-anchor="middle">Diagram Y</text>
+      <rect x="290" y="21" width="98" height="65" fill="#fff" stroke="#1e293b" stroke-width="1.3"/>${liqMols(290)}
+      <text x="410" y="57" font-size="16" font-weight="bold" text-anchor="middle">&rarr;</text>
+      <rect x="432" y="21" width="98" height="65" fill="#fff" stroke="#1e293b" stroke-width="1.3"/>${physIsX ? chemAfter(432) : physAfter(432)}
+    </svg>`;
+    const rightD = physIsX ? "Diagram X" : "Diagram Y";
+    const wrongD = physIsX ? "Diagram Y" : "Diagram X";
+    const pack = shuffleMCOptions(rng, [
+      { t: `${wrongD} &mdash; liquid particles rearrange into N<sub>2</sub> and H<sub>2</sub> while keeping the same formula.`, correct: false },
+      { t: `${wrongD} &mdash; only intermolecular attractions are broken during evaporation.`, correct: false },
+      { t: `${rightD} &mdash; covalent N&ndash;H bonds inside each molecule break to form separate atoms.`, correct: false },
+      { t: `${rightD} &mdash; only intermolecular attractions between NH<sub>3</sub> molecules are overcome; the molecules stay intact.`, correct: true }
+    ]);
+    mc.push({
+      id: "Q11", kc: "KC2.1", pts: 2,
+      prompt: 'Two particle processes starting with liquid ammonia (NH<sub>3</sub>) are shown. <span class="tv">Identify</span> which diagram shows a <strong>physical change (evaporation)</strong> and <span class="tv">Select</span> the correct reason.',
+      visual: svg, fullWidthVisual: true, options: pack.options, ans: pack.ans,
+      explain: `Evaporation (${rightD}) is a physical change: NH3 molecules stay intact and separate. ${wrongD} breaks covalent bonds into N2 and H2 (chemical change).`
+    });
+  })();
+
+  // Q12 (KC2.2): Lewis -> 3D VSEPR shape (non-overlapping with Lab 2 or real exam)
+  (function () {
+    const pool = [
+      {
+        name: "hydrogen sulfide (H<sub>2</sub>S)", shape: "Bent",
+        explain: "Sulfur has 2 bonding pairs and 2 lone pairs (4 domains). The 2 lone pairs push the bonds into a bent shape.",
+        svg: SVG_Q12
+      },
+      {
+        name: "phosphine (PH<sub>3</sub>)", shape: "Trigonal pyramidal",
+        explain: "Phosphorus has 3 bonding pairs and 1 lone pair (4 domains). The lone pair pushes the three P-H bonds down into a trigonal pyramidal shape.",
+        svg: `<svg width="160" height="92" viewBox="0 0 160 92">
+          <text x="80" y="42" font-size="15" font-weight="bold" text-anchor="middle">P</text>
+          <circle cx="75" cy="21" r="2.2" fill="#0f172a"/><circle cx="85" cy="21" r="2.2" fill="#0f172a"/>
+          <line x1="68" y1="38" x2="46" y2="38" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="92" y1="38" x2="114" y2="38" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="80" y1="48" x2="80" y2="64" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="36" y="43" font-size="13" font-weight="bold" text-anchor="middle">H</text>
+          <text x="124" y="43" font-size="13" font-weight="bold" text-anchor="middle">H</text>
+          <text x="80" y="79" font-size="13" font-weight="bold" text-anchor="middle">H</text>
+        </svg>`
+      },
+      {
+        name: "silane (SiH<sub>4</sub>)", shape: "Tetrahedral",
+        explain: "Silicon has 4 single bonds and 0 lone pairs (4 bonding domains), spreading equally in 3D as a tetrahedral shape.",
+        svg: `<svg width="160" height="92" viewBox="0 0 160 92">
+          <text x="80" y="49" font-size="14" font-weight="bold" text-anchor="middle">Si</text>
+          <line x1="80" y1="34" x2="80" y2="20" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="80" y1="54" x2="80" y2="68" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="68" y1="45" x2="48" y2="45" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="92" y1="45" x2="112" y2="45" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="80" y="16" font-size="12" font-weight="bold" text-anchor="middle">H</text>
+          <text x="80" y="82" font-size="12" font-weight="bold" text-anchor="middle">H</text>
+          <text x="38" y="49" font-size="12" font-weight="bold" text-anchor="middle">H</text>
+          <text x="122" y="49" font-size="12" font-weight="bold" text-anchor="middle">H</text>
+        </svg>`
+      },
+      {
+        name: "boron trifluoride (BF<sub>3</sub>)", shape: "Trigonal planar",
+        explain: "Boron has 3 single bonds and 0 lone pairs (3 bonding domains), forming a flat trigonal planar triangle.",
+        svg: `<svg width="160" height="92" viewBox="0 0 160 92">
+          <text x="80" y="38" font-size="14" font-weight="bold" text-anchor="middle">B</text>
+          <line x1="68" y1="34" x2="48" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="92" y1="34" x2="112" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="80" y1="44" x2="80" y2="62" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="39" y="38" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+          <text x="121" y="38" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+          <text x="80" y="76" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+          <circle cx="35" cy="22" r="1.5"/><circle cx="42" cy="22" r="1.5"/><circle cx="26" cy="31" r="1.5"/><circle cx="26" cy="38" r="1.5"/><circle cx="35" cy="46" r="1.5"/><circle cx="42" cy="46" r="1.5"/>
+          <circle cx="118" cy="22" r="1.5"/><circle cx="125" cy="22" r="1.5"/><circle cx="134" cy="31" r="1.5"/><circle cx="134" cy="38" r="1.5"/><circle cx="118" cy="46" r="1.5"/><circle cx="125" cy="46" r="1.5"/>
+          <circle cx="67" cy="70" r="1.5"/><circle cx="67" cy="77" r="1.5"/><circle cx="93" cy="70" r="1.5"/><circle cx="93" cy="77" r="1.5"/><circle cx="76" cy="83" r="1.5"/><circle cx="84" cy="83" r="1.5"/>
+        </svg>`
+      }
+    ];
+    const m = rngPick(rng, pool);
+    const allShapes = ["Linear", "Bent", "Trigonal planar", "Trigonal pyramidal", "Tetrahedral"].filter(s => s !== m.shape);
+    const pickedDistractors = rngShuffle(rng, allShapes).slice(0, 3);
+    const pack = shuffleMCOptions(rng, [{ t: m.shape, correct: true }, ...pickedDistractors.map(d => ({ t: d, correct: false }))]);
+    mc.push({
+      id: "Q12", kc: "KC2.2", pts: 2,
+      prompt: `Look at the Lewis structure of ${m.name}. <span class="tv">Identify</span> its 3D molecular shape.`,
+      visual: m.svg, options: pack.options, ans: pack.ans, explain: m.explain
+    });
+  })();
+
+  // Q13 (KC2.2): Symmetrical nonpolar vs asymmetrical polar (no dipole arrows)
+  (function () {
+    const pairs = [
+      { np: "SiCl<sub>4</sub>", npSvg: 'SiCl<tspan dy="2.5" font-size="7">4</tspan><tspan dy="-2.5"> (tetrahedral)</tspan>', npCen: "Si", npOut: "Cl", p: "PCl<sub>3</sub>", pSvg: 'PCl<tspan dy="2.5" font-size="7">3</tspan><tspan dy="-2.5"> (trig. pyra.)</tspan>', pCen: "P", pOut: "Cl", cenName: "phosphorus", outName: "chlorine", semi: "silicon" },
+      { np: "GeH<sub>4</sub>", npSvg: 'GeH<tspan dy="2.5" font-size="7">4</tspan><tspan dy="-2.5"> (tetrahedral)</tspan>', npCen: "Ge", npOut: "H", p: "AsH<sub>3</sub>", pSvg: 'AsH<tspan dy="2.5" font-size="7">3</tspan><tspan dy="-2.5"> (trig. pyra.)</tspan>', pCen: "As", pOut: "H", cenName: "arsenic", outName: "hydrogen", semi: "germanium" },
+      { np: "CBr<sub>4</sub>", npSvg: 'CBr<tspan dy="2.5" font-size="7">4</tspan><tspan dy="-2.5"> (tetrahedral)</tspan>', npCen: "C", npOut: "Br", p: "NBr<sub>3</sub>", pSvg: 'NBr<tspan dy="2.5" font-size="7">3</tspan><tspan dy="-2.5"> (trig. pyra.)</tspan>', pCen: "N", pOut: "Br", cenName: "nitrogen", outName: "bromine", semi: "carbon" }
+    ];
+    const pr = rngPick(rng, pairs);
+    const svg = `<svg width="250" height="106" viewBox="0 0 250 106">
+      <text x="56" y="54" font-size="13" font-weight="bold" text-anchor="middle">${pr.npCen}</text>
+      <line x1="56" y1="40" x2="56" y2="24" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="56" y1="58" x2="56" y2="74" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="45" y1="49" x2="29" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="67" y1="49" x2="83" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="56" y="19" font-size="11" font-weight="bold" text-anchor="middle">${pr.npOut}</text>
+      <text x="56" y="86" font-size="11" font-weight="bold" text-anchor="middle">${pr.npOut}</text>
+      <text x="20" y="53" font-size="11" font-weight="bold" text-anchor="middle">${pr.npOut}</text>
+      <text x="92" y="53" font-size="11" font-weight="bold" text-anchor="middle">${pr.npOut}</text>
+      <text x="56" y="102" font-size="9.5" font-weight="bold" text-anchor="middle">${pr.npSvg}</text>
+      <text x="184" y="46" font-size="13" font-weight="bold" text-anchor="middle">${pr.pCen}</text>
+      <circle cx="180" cy="28" r="2" fill="#0f172a"/><circle cx="188" cy="28" r="2" fill="#0f172a"/>
+      <line x1="175" y1="49" x2="159" y2="62" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="184" y1="51" x2="184" y2="67" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="193" y1="49" x2="209" y2="62" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="152" y="73" font-size="11" font-weight="bold" text-anchor="middle">${pr.pOut}</text>
+      <text x="184" y="79" font-size="11" font-weight="bold" text-anchor="middle">${pr.pOut}</text>
+      <text x="216" y="73" font-size="11" font-weight="bold" text-anchor="middle">${pr.pOut}</text>
+      <text x="184" y="102" font-size="9.5" font-weight="bold" text-anchor="middle">${pr.pSvg}</text>
+    </svg>`;
+    const pack = shuffleMCOptions(rng, [
+      { t: `${pr.np} has a symmetrical tetrahedral shape so its bond dipoles cancel out, while ${pr.p} is asymmetrical.`, correct: true },
+      { t: `${pr.semi.charAt(0).toUpperCase()+pr.semi.slice(1)} holds valence electrons much more strongly than ${pr.outName}.`, correct: false },
+      { t: `${pr.p} has no lone pairs on ${pr.cenName}, making it asymmetrical.`, correct: false },
+      { t: `${pr.np} has ionic bonds while ${pr.p} has covalent bonds.`, correct: false }
+    ]);
+    mc.push({
+      id: "Q13", kc: "KC2.2", pts: 2,
+      prompt: `Both ${pr.np} and ${pr.p} contain polar covalent bonds. <span class="tv">Explain</span> why <strong>${pr.np}</strong> is a <strong>nonpolar molecule</strong> overall while <strong>${pr.p}</strong> is <strong>polar</strong>.`,
+      visual: svg, options: pack.options, ans: pack.ans,
+      explain: `${pr.np} has a symmetrical tetrahedral shape so bond dipoles cancel; ${pr.p} has a lone pair (asymmetrical trigonal pyramidal) so dipoles do not cancel.`
+    });
+  })();
+
+  // Q14 (KC2.2): Nonpolar series molar mass & BP (LDFs)
+  (function () {
+    const series = [
+      { group: "halogens", rows: [["F<sub>2</sub>","38 g/mol","&minus;188&deg;C"],["Cl<sub>2</sub>","71 g/mol","&minus;34&deg;C"],["Br<sub>2</sub>","160 g/mol","59&deg;C"]], high: "Br<sub>2</sub>", bond: "Br&ndash;Br" },
+      { group: "noble gases", rows: [["Ne","20 g/mol","&minus;246&deg;C"],["Ar","40 g/mol","&minus;186&deg;C"],["Kr","84 g/mol","&minus;153&deg;C"]], high: "Kr", bond: "Kr&ndash;Kr" },
+      { group: "hydrides", rows: [["SiH<sub>4</sub>","32 g/mol","&minus;112&deg;C"],["GeH<sub>4</sub>","77 g/mol","&minus;88&deg;C"],["SnH<sub>4</sub>","123 g/mol","&minus;52&deg;C"]], high: "SnH<sub>4</sub>", bond: "Sn&ndash;H" }
+    ];
+    const sr = rngPick(rng, series);
+    const tbl = `<table class="clean-table"><tr><th>Formula</th><th>Molar Mass</th><th>Boiling Point</th></tr>
+      ${sr.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`;
+    const pack = shuffleMCOptions(rng, [
+      { t: `${sr.high} forms hydrogen bonds between its molecules.`, correct: false },
+      { t: `${sr.high} has stronger ${sr.bond} bonds inside each unit that break during boiling.`, correct: false },
+      { t: `${sr.high} has more electrons and a larger electron cloud, creating stronger London dispersion forces.`, correct: true },
+      { t: `${sr.high} is an ionic lattice at room temperature.`, correct: false }
+    ]);
+    mc.push({
+      id: "Q14", kc: "KC2.2", pts: 2,
+      prompt: `All three substances in the table are nonpolar ${sr.group}. <span class="tv">Explain</span> why <strong>${sr.high}</strong> has the highest boiling point.`,
+      visual: tbl, options: pack.options, ans: pack.ans,
+      explain: `Among nonpolar substances, more electrons / larger electron clouds produce stronger London dispersion forces (LDFs), raising the boiling point.`
+    });
+  })();
+
+  // Q15 (KC2.2): Evaporation dT bar graph
+  (function () {
+    const groups = [
+      [{ n: "Hexane", dt: 16 }, { n: "Propanal", dt: 10 }, { n: "Propan-1-ol", dt: 3 }],
+      [{ n: "Heptane", dt: 15 }, { n: "Butanone", dt: 9 }, { n: "Butan-1-ol", dt: 4 }],
+      [{ n: "Octane", dt: 14 }, { n: "Ethanal", dt: 8 }, { n: "Methanol", dt: 2 }]
+    ];
+    const g = rngPick(rng, groups);
+    const askWeakest = rng() < 0.5;
+    const svg = `<svg width="248" height="148" viewBox="0 0 248 148">
+      <g stroke="#cbd5e1" stroke-width="0.8">
+        <line x1="42" y1="20" x2="228" y2="20"/><line x1="42" y1="45" x2="228" y2="45"/>
+        <line x1="42" y1="70" x2="228" y2="70"/><line x1="42" y1="95" x2="228" y2="95"/>
+      </g>
+      <line x1="42" y1="15" x2="42" y2="120" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="42" y1="120" x2="230" y2="120" stroke="#0f172a" stroke-width="1.5"/>
+      <g font-size="9" text-anchor="end" fill="#334155">
+        <text x="37" y="123">0</text><text x="37" y="98">5</text><text x="37" y="73">10</text><text x="37" y="48">15</text><text x="37" y="23">20</text>
+      </g>
+      <text x="13" y="68" font-size="9" font-weight="bold" text-anchor="middle" transform="rotate(-90,13,68)">Temp Drop (&deg;C)</text>
+      ${g.map((it, idx) => {
+        const h = it.dt * 5; const y = 120 - h; const x = 58 + idx * 58;
+        const cols = ["#93c5fd", "#3b82f6", "#1e3a8a"];
+        return `<rect x="${x}" y="${y}" width="36" height="${h}" fill="${cols[idx]}" stroke="#0f172a" stroke-width="1.2"/>
+          <text x="${x+18}" y="${y-4}" font-size="9.5" font-weight="bold" text-anchor="middle">${it.dt}&deg;C</text>
+          <text x="${x+18}" y="134" font-size="9" font-weight="bold" text-anchor="middle">${it.n}</text>`;
+      }).join("")}
+    </svg>`;
+    const pack = shuffleMCOptions(rng, [
+      { t: `${g[0].n}, because weak IMFs allow molecules to evaporate fastest, causing the largest temperature drop.`, correct: askWeakest },
+      { t: `${g[1].n}, because its temperature drop is in the middle.`, correct: false },
+      { t: `${g[2].n}, because strong IMFs cause it to evaporate slowest, giving the smallest temperature drop.`, correct: !askWeakest },
+      { t: `All three liquids have equal IMFs because all three evaporate.`, correct: false }
+    ]);
+    mc.push({
+      id: "Q15", kc: "KC2.2", pts: 2,
+      prompt: `In an evaporation lab, a student wraps a thermometer in paper soaked with three liquids and records the temperature drop (&Delta;T) after 3 minutes. <span class="tv">Analyze</span> the graph to <span class="tv">Identify</span> which liquid has the <strong>${askWeakest ? "weakest" : "strongest"}</strong> intermolecular forces.`,
+      visual: svg, options: pack.options, ans: pack.ans,
+      explain: askWeakest
+        ? `Weakest IMFs = fastest endothermic evaporation = largest cooling drop (${g[0].n}, ${g[0].dt}&deg;C).`
+        : `Strongest IMFs = slowest evaporation = smallest cooling drop (${g[2].n}, ${g[2].dt}&deg;C).`
+    });
+  })();
+
+  // Q16 (KC2.2): Solubility without polarity labels (avoid Lab 2e substance of current variant)
+  (function () {
+    const pool = [
+      ...(labVariant !== 2 ? [{
+        prompt: 'Solid iodine (I<sub>2</sub>) barely dissolves in water (H<sub>2</sub>O), leaving dark crystals at the bottom, but dissolves completely in carbon tetrachloride (CCl<sub>4</sub>). <span class="tv">Select</span> the best explanation for this observation.',
+        right: "Water molecules attract each other strongly and exclude nonpolar I<sub>2</sub>, while I<sub>2</sub> and CCl<sub>4</sub> mix through similar London dispersion forces.",
+        w1: "CCl<sub>4</sub> reacts chemically with iodine to create an ionic solid.",
+        w2: "I<sub>2</sub> molecules form hydrogen bonds with CCl<sub>4</sub>.",
+        w3: "Water has a lower boiling point than CCl<sub>4</sub>, so it cannot hold solid crystals.",
+        explain: "Polar water strongly hydrogen-bonds to itself and pushes nonpolar I2 out; nonpolar I2 and CCl4 share comparable LDFs."
+      }] : []),
+      {
+        prompt: 'Solid paraffin wax (C<sub>20</sub>H<sub>42</sub>) sinks undissolved in water (H<sub>2</sub>O), but dissolves cleanly in liquid heptane (C<sub>7</sub>H<sub>16</sub>). <span class="tv">Select</span> the best explanation for this observation.',
+        right: "Water strongly hydrogen-bonds to itself and excludes nonpolar wax, while wax and heptane mix through similar London dispersion forces.",
+        w1: "Heptane breaks C<sub>20</sub>H<sub>42</sub> into charged ions.",
+        w2: "Wax forms strong hydrogen bonds with heptane molecules.",
+        w3: "Water is denser than heptane, so nothing can ever dissolve in it.",
+        explain: "Polar water prefers hydrogen bonding with other water molecules, whereas nonpolar C20H42 and nonpolar C7H16 mix through comparable LDFs."
+      },
+      {
+        prompt: 'Liquid bromine (Br<sub>2</sub>) mostly settles at the bottom under water (H<sub>2</sub>O), but dissolves evenly throughout liquid hexane (C<sub>6</sub>H<sub>14</sub>). <span class="tv">Select</span> the best explanation for this observation.',
+        right: "Water strongly attracts itself via hydrogen bonds and pushes nonpolar Br<sub>2</sub> out, whereas Br<sub>2</sub> and hexane interact via similar London dispersion forces.",
+        w1: "Br<sub>2</sub> forms hydrogen bonds with hexane's carbon atoms.",
+        w2: "Hexane turns Br<sub>2</sub> into an ionic salt.",
+        w3: "Water molecules are too heavy to mix with bromine molecules.",
+        explain: "Polar water excludes nonpolar Br2; nonpolar Br2 and hexane share similar LDFs."
+      }
+    ];
+    const p = rngPick(rng, pool);
+    const pack = shuffleMCOptions(rng, [
+      { t: p.w1, correct: false }, { t: p.w2, correct: false }, { t: p.w3, correct: false }, { t: p.right, correct: true }
+    ]);
+    mc.push({ id: "Q16", kc: "KC2.2", pts: 2, prompt: p.prompt, options: pack.options, ans: pack.ans, explain: p.explain });
+  })();
+
+  // Q17 (KC2.3): Unknown solid bonding type table (avoid 770 C from real exam)
+  (function () {
+    const solids = [
+      {
+        name: "Solid M", mp: "660&deg;C", dis: "No", condS: "Yes", condAq: "N/A", mal: "Yes", look: "shiny solid",
+        type: "Metallic",
+        right: "Metallic &mdash; a sea of delocalized valence electrons moves freely through the solid.",
+        explain: "High MP, insolubility, malleability, and solid-state conductivity indicate metallic bonding."
+      },
+      {
+        name: "Solid K", mp: "808&deg;C", dis: "Yes", condS: "No", condAq: "Yes", mal: "No (brittle)", look: "white crystal",
+        type: "Ionic",
+        right: "Ionic &mdash; rigid crystal of positive and negative ions that break into free-moving ions in water.",
+        explain: "High MP, brittleness, water solubility, and aqueous-only conductivity indicate ionic bonding."
+      },
+      {
+        name: "Solid L", mp: "148&deg;C", dis: "Yes", condS: "No", condAq: "No", mal: "No (brittle)", look: "white powder",
+        type: "Polar Covalent",
+        right: "Polar Covalent &mdash; neutral polar molecules dissolve in water without forming mobile ions or free electrons.",
+        explain: "Moderate MP, water solubility, and zero conductivity as solid or in water indicate polar covalent bonding."
+      }
+    ];
+    const s = rngPick(rng, solids);
+    const tbl = `<table class="clean-table">
+      <tr><th colspan="2">Unknown ${s.name} Lab Data</th></tr>
+      <tr><td><strong>Melting Point</strong></td><td>${s.mp}</td></tr>
+      <tr><td><strong>Dissolves in Water?</strong></td><td>${s.dis}</td></tr>
+      <tr><td><strong>Conducts as Solid?</strong></td><td>${s.condS}</td></tr>
+      <tr><td><strong>Conducts in Water?</strong></td><td>${s.condAq}</td></tr>
+      <tr><td><strong>Malleable (Bends)?</strong></td><td>${s.mal}</td></tr>
+    </table>`;
+    const allOpts = [
+      { t: "Metallic &mdash; a sea of delocalized valence electrons moves freely through the solid.", type: "Metallic" },
+      { t: "Ionic &mdash; rigid crystal of positive and negative ions that break into free-moving ions in water.", type: "Ionic" },
+      { t: "Polar Covalent &mdash; neutral polar molecules dissolve in water without forming mobile ions or free electrons.", type: "Polar Covalent" },
+      { t: "Nonpolar Covalent &mdash; discrete molecules held only by weak LDFs that conduct electricity in water.", type: "Nonpolar Covalent" }
+    ].map(o => ({ t: o.t, correct: o.type === s.type }));
+    const pack = shuffleMCOptions(rng, allOpts);
+    mc.push({
+      id: "Q17", kc: "KC2.3", pts: 2,
+      prompt: `A student tests an unknown ${s.look} (<strong>${s.name}</strong>) in the lab and collects the data shown. <span class="tv">Identify</span> the bonding type in ${s.name} and <span class="tv">Select</span> the particle property that explains its conductivity.`,
+      visual: tbl, options: pack.options, ans: pack.ans, explain: s.explain
+    });
+  })();
+
+  // Q18 (KC2.3): Neutral ionic formula from ion charges (never Al2O3)
+  (function () {
+    const ions = [
+      { mName: "Magnesium", mSym: "Mg", mCh: "+2", mSup: "2+", nName: "nitrogen", nSym: "N", nCh: "&minus;3", nSup: "3&minus;", ans: "Mg<sub>3</sub>N<sub>2</sub>", w: ["MgN","Mg<sub>2</sub>N<sub>3</sub>","MgN<sub>2</sub>"], exp: "3 &times; (+2) + 2 &times; (&minus;3) = 0 &rarr; Mg3N2." },
+      { mName: "Calcium", mSym: "Ca", mCh: "+2", mSup: "2+", nName: "phosphorus", nSym: "P", nCh: "&minus;3", nSup: "3&minus;", ans: "Ca<sub>3</sub>P<sub>2</sub>", w: ["CaP","Ca<sub>2</sub>P<sub>3</sub>","CaP<sub>2</sub>"], exp: "3 &times; (+2) + 2 &times; (&minus;3) = 0 &rarr; Ca3P2." },
+      { mName: "Aluminum", mSym: "Al", mCh: "+3", mSup: "3+", nName: "sulfur", nSym: "S", nCh: "&minus;2", nSup: "2&minus;", ans: "Al<sub>2</sub>S<sub>3</sub>", w: ["AlS","Al<sub>3</sub>S<sub>2</sub>","AlS<sub>2</sub>"], exp: "2 &times; (+3) + 3 &times; (&minus;2) = 0 &rarr; Al2S3." },
+      { mName: "Gallium", mSym: "Ga", mCh: "+3", mSup: "3+", nName: "chlorine", nSym: "Cl", nCh: "&minus;1", nSup: "&minus;", ans: "GaCl<sub>3</sub>", w: ["GaCl","Ga<sub>3</sub>Cl","Ga<sub>2</sub>Cl<sub>3</sub>"], exp: "1 &times; (+3) + 3 &times; (&minus;1) = 0 &rarr; GaCl3." },
+      { mName: "Barium", mSym: "Ba", mCh: "+2", mSup: "2+", nName: "nitrogen", nSym: "N", nCh: "&minus;3", nSup: "3&minus;", ans: "Ba<sub>3</sub>N<sub>2</sub>", w: ["BaN","Ba<sub>2</sub>N<sub>3</sub>","BaN<sub>2</sub>"], exp: "3 &times; (+2) + 2 &times; (&minus;3) = 0 &rarr; Ba3N2." }
+    ];
+    const item = rngPick(rng, ions);
+    const pack = shuffleMCOptions(rng, [{ t: item.ans, correct: true }, ...item.w.map(t => ({ t, correct: false }))]);
+    mc.push({
+      id: "Q18", kc: "KC2.3", pts: 2,
+      prompt: `${item.mName} forms an ion with a <strong>${item.mCh} charge</strong> (${item.mSym}<sup>${item.mSup}</sup>) and ${item.nName} forms an ion with a <strong>${item.nCh} charge</strong> (${item.nSym}<sup>${item.nSup}</sup>). <span class="tv">Determine</span> the chemical formula of the neutral ionic compound.`,
+      options: pack.options, ans: pack.ans, explain: `Charges must balance to zero: ${item.exp}`
+    });
+  })();
+
+  // Q19 (KC2.3): Coulomb's Law charge effect (avoid NaF vs MgO on real exam)
+  (function () {
+    const pairs = [
+      { lo: "KCl", hi: "CaS", loMp: "770&deg;C", hiMp: "2525&deg;C", els: "Calcium and sulfur" },
+      { lo: "NaBr", hi: "MgS", loMp: "747&deg;C", hiMp: "2000&deg;C", els: "Magnesium and sulfur" },
+      { lo: "LiCl", hi: "MgO", loMp: "605&deg;C", hiMp: "2852&deg;C", els: "Magnesium and oxygen" },
+      { lo: "RbBr", hi: "SrS", loMp: "693&deg;C", hiMp: "2227&deg;C", els: "Strontium and sulfur" }
+    ];
+    const p = rngPick(rng, pairs);
+    const tbl = `<table class="clean-table"><tr><th>Compound</th><th>Ion Charges</th><th>Melting Point</th></tr>
+      <tr><td>${p.lo}</td><td>+1 and &minus;1</td><td>${p.loMp}</td></tr>
+      <tr><td>${p.hi}</td><td>+2 and &minus;2</td><td>${p.hiMp}</td></tr></table>`;
+    const pack = shuffleMCOptions(rng, [
+      { t: `${p.hi} has larger ion charges (+2 and &minus;2), which creates stronger electrostatic attraction.`, correct: true },
+      { t: `${p.hi} is a covalent molecule instead of an ionic compound.`, correct: false },
+      { t: `${p.lo} has smaller charges (+1 and &minus;1), so it attracts ions more strongly.`, correct: false },
+      { t: `${p.els} share electrons equally in molecules.`, correct: false }
+    ]);
+    mc.push({
+      id: "Q19", kc: "KC2.3", pts: 2,
+      prompt: `${p.lo} and ${p.hi} have similar distances between their ions, but very different melting points. Using Coulomb's Law, <span class="tv">Explain</span> why <strong>${p.hi}</strong> has a much higher melting point than <strong>${p.lo}</strong>.`,
+      visual: tbl, options: pack.options, ans: pack.ans,
+      explain: `By Coulomb's Law F &prop; (q1&middot;q2)/r&sup2;, +2 and &minus;2 charges in ${p.hi} create four times the numerator force compared to +1 and &minus;1 in ${p.lo}.`
+    });
+  })();
+
+  // Q20 (KC2.3): Periodic table ionic radius & Coulomb's Law (NO radius order giveaway, avoid NaF/NaCl/NaBr)
+  (function () {
+    const sets = [
+      { list: ["MgO","CaO","SrO"], ch: "+2 and &minus;2", grp: "Group 2", small: "MgO", smallIon: "Mg<sup>2+</sup>", smallName: "magnesium", large: "SrO", largeIon: "Sr<sup>2+</sup>", largeName: "strontium", mid: "CaO", midName: "calcium" },
+      { list: ["LiF","NaF","KF"], ch: "+1 and &minus;1", grp: "Group 1", small: "LiF", smallIon: "Li<sup>+</sup>", smallName: "lithium", large: "KF", largeIon: "K<sup>+</sup>", largeName: "potassium", mid: "NaF", midName: "sodium" },
+      { list: ["KF","KCl","KBr"], ch: "+1 and &minus;1", grp: "Group 17", small: "KF", smallIon: "F<sup>&minus;</sup>", smallName: "fluorine", large: "KBr", largeIon: "Br<sup>&minus;</sup>", largeName: "bromine", mid: "KCl", midName: "chlorine" },
+      { list: ["LiCl","NaCl","KCl"], ch: "+1 and &minus;1", grp: "Group 1", small: "LiCl", smallIon: "Li<sup>+</sup>", smallName: "lithium", large: "KCl", largeIon: "K<sup>+</sup>", largeName: "potassium", mid: "NaCl", midName: "sodium" }
+    ];
+    const s = rngPick(rng, sets);
+    const askLowest = rng() < 0.5;
+    const pack = shuffleMCOptions(rng, [
+      { t: `${s.small}, because ${s.smallIon} is the smallest ion, so the distance (<em>r</em>) between ions is shortest and attraction is strongest.`, correct: !askLowest },
+      { t: `${s.large}, because ${s.largeIon} is the largest ion, so the distance (<em>r</em>) between ions is greatest and attraction is weakest.`, correct: askLowest },
+      { t: `${s.mid}, because ${s.midName} is in the middle of ${s.grp}.`, correct: false },
+      { t: `All three have the exact same melting point because all charges are ${s.ch}.`, correct: false }
+    ]);
+    mc.push({
+      id: "Q20", kc: "KC2.3", pts: 2,
+      prompt: `Look at three ionic compounds: <strong>${s.list[0]}</strong>, <strong>${s.list[1]}</strong>, and <strong>${s.list[2]}</strong>. Use the periodic table and <span class="tv">Apply</span> Coulomb's Law to <span class="tv">Determine</span> which compound has the <strong>${askLowest ? "lowest" : "highest"}</strong> melting point.`,
+      options: pack.options, ans: pack.ans,
+      explain: `Moving down ${s.grp}, ionic radius increases (${s.smallIon} smallest &rarr; ${s.largeIon} largest). Smaller radius = shorter distance r = stronger attraction (highest MP); larger radius = longer r = weaker attraction (lowest MP).`
+    });
+  })();
+
+  return mc;
+}
 
 // =========================================================================
 // 4. PART 2 LAB SCENARIOS SVGS (LEWIS & HYDRATION CHOICES)
@@ -1687,30 +2533,761 @@ const SVG_HYDRATION_OPTS = {
   </svg>`
 };
 
+// Variant 1 & 2 Lewis SVG Helpers
+function svgTetra(cen, out, opt) {
+  if (opt === "correct") {
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="37" font-size="12" font-weight="bold" text-anchor="middle">${cen}</text>
+      <line x1="68" y1="26" x2="68" y2="17" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="68" y1="41" x2="68" y2="50" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="57" y1="33" x2="40" y2="33" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="79" y1="33" x2="96" y2="33" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="68" y="14" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <text x="68" y="61" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <text x="31" y="37" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <text x="105" y="37" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <circle cx="57" cy="9" r="1.4"/><circle cx="57" cy="14" r="1.4"/><circle cx="79" cy="9" r="1.4"/><circle cx="79" cy="14" r="1.4"/><circle cx="64" cy="4" r="1.4"/><circle cx="72" cy="4" r="1.4"/>
+      <circle cx="57" cy="54" r="1.4"/><circle cx="57" cy="59" r="1.4"/><circle cx="79" cy="54" r="1.4"/><circle cx="79" cy="59" r="1.4"/><circle cx="64" cy="65" r="1.4"/><circle cx="72" cy="65" r="1.4"/>
+      <circle cx="19" cy="30" r="1.4"/><circle cx="19" cy="36" r="1.4"/><circle cx="27" cy="23" r="1.4"/><circle cx="34" cy="23" r="1.4"/><circle cx="27" cy="43" r="1.4"/><circle cx="34" cy="43" r="1.4"/>
+      <circle cx="117" cy="30" r="1.4"/><circle cx="117" cy="36" r="1.4"/><circle cx="102" cy="23" r="1.4"/><circle cx="109" cy="23" r="1.4"/><circle cx="102" cy="43" r="1.4"/><circle cx="109" cy="43" r="1.4"/>
+    </svg>`;
+  }
+  if (opt === "lp_center") {
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="37" font-size="12" font-weight="bold" text-anchor="middle">${cen}</text>
+      <circle cx="58" cy="24" r="1.7"/><circle cx="78" cy="24" r="1.7"/>
+      <line x1="68" y1="26" x2="68" y2="17" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="68" y1="41" x2="68" y2="50" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="57" y1="33" x2="40" y2="33" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="79" y1="33" x2="96" y2="33" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="68" y="14" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <text x="68" y="61" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <text x="31" y="37" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <text x="105" y="37" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+    </svg>`;
+  }
+  if (opt === "dbl") {
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="37" font-size="12" font-weight="bold" text-anchor="middle">${cen}</text>
+      <line x1="66" y1="26" x2="66" y2="17" stroke="#0f172a" stroke-width="1.3"/>
+      <line x1="70" y1="26" x2="70" y2="17" stroke="#0f172a" stroke-width="1.3"/>
+      <line x1="68" y1="41" x2="68" y2="50" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="57" y1="33" x2="40" y2="33" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="79" y1="33" x2="96" y2="33" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="68" y="14" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <text x="68" y="61" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <text x="31" y="37" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <text x="105" y="37" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+      <circle cx="57" cy="9" r="1.4"/><circle cx="57" cy="14" r="1.4"/><circle cx="79" cy="9" r="1.4"/><circle cx="79" cy="14" r="1.4"/>
+    </svg>`;
+  }
+  return `<svg width="136" height="68" viewBox="0 0 136 68">
+    <text x="68" y="37" font-size="12" font-weight="bold" text-anchor="middle">${cen}</text>
+    <line x1="68" y1="26" x2="68" y2="17" stroke="#0f172a" stroke-width="1.4"/>
+    <line x1="68" y1="41" x2="68" y2="50" stroke="#0f172a" stroke-width="1.4"/>
+    <line x1="57" y1="33" x2="40" y2="33" stroke="#0f172a" stroke-width="1.4"/>
+    <line x1="79" y1="33" x2="96" y2="33" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="68" y="14" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+    <text x="68" y="61" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+    <text x="31" y="37" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+    <text x="105" y="37" font-size="11" font-weight="bold" text-anchor="middle">${out}</text>
+  </svg>`;
+}
+
+function lewisHCNOpt(type) {
+  if (type === "A") { // Correct: H-C≡N:
+    return `<svg width="142" height="44" viewBox="0 0 142 44">
+      <text x="28" y="27" font-size="13" font-weight="bold" text-anchor="middle">H</text>
+      <line x1="38" y1="22.5" x2="58" y2="22.5" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="68" y="27" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+      <line x1="79" y1="18" x2="101" y2="18" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="79" y1="22.5" x2="101" y2="22.5" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="79" y1="27" x2="101" y2="27" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="111" y="27" font-size="13" font-weight="bold" text-anchor="middle">N</text>
+      <circle cx="124" cy="19" r="1.8"/><circle cx="124" cy="26" r="1.8"/>
+    </svg>`;
+  }
+  if (type === "B") { // Double bond + 2 LP on N
+    return `<svg width="142" height="44" viewBox="0 0 142 44">
+      <text x="28" y="27" font-size="13" font-weight="bold" text-anchor="middle">H</text>
+      <line x1="38" y1="22.5" x2="58" y2="22.5" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="68" y="27" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+      <line x1="79" y1="20" x2="101" y2="20" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="79" y1="25" x2="101" y2="25" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="111" y="27" font-size="13" font-weight="bold" text-anchor="middle">N</text>
+      <circle cx="124" cy="19" r="1.8"/><circle cx="124" cy="26" r="1.8"/>
+      <circle cx="107" cy="11" r="1.8"/><circle cx="115" cy="11" r="1.8"/>
+    </svg>`;
+  }
+  if (type === "C") { // Lone pair on C
+    return `<svg width="142" height="44" viewBox="0 0 142 44">
+      <text x="28" y="27" font-size="13" font-weight="bold" text-anchor="middle">H</text>
+      <line x1="38" y1="22.5" x2="58" y2="22.5" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="68" y="27" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+      <circle cx="64" cy="11" r="1.8"/><circle cx="72" cy="11" r="1.8"/>
+      <line x1="79" y1="20" x2="101" y2="20" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="79" y1="25" x2="101" y2="25" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="111" y="27" font-size="13" font-weight="bold" text-anchor="middle">N</text>
+      <circle cx="124" cy="19" r="1.8"/><circle cx="124" cy="26" r="1.8"/>
+    </svg>`;
+  }
+  return `<svg width="142" height="44" viewBox="0 0 142 44">
+    <text x="28" y="27" font-size="13" font-weight="bold" text-anchor="middle">H</text>
+    <line x1="38" y1="22.5" x2="58" y2="22.5" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="68" y="27" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+    <line x1="79" y1="22.5" x2="101" y2="22.5" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="111" y="27" font-size="13" font-weight="bold" text-anchor="middle">N</text>
+    <circle cx="124" cy="19" r="1.8"/><circle cx="124" cy="26" r="1.8"/>
+    <circle cx="107" cy="11" r="1.8"/><circle cx="115" cy="11" r="1.8"/>
+    <circle cx="107" cy="34" r="1.8"/><circle cx="115" cy="34" r="1.8"/>
+  </svg>`;
+}
+function lewisCCl4Opt(type) {
+  return svgTetra("C", "Cl", type === "C" ? "correct" : (type === "A" ? "lp_center" : (type === "B" ? "dbl" : "no_lp")));
+}
+function lewisSCl2Opt(type) {
+  if (type === "B") { // Correct: Cl-S-Cl with 2 LP on S and 3 LP on each Cl
+    return `<svg width="138" height="52" viewBox="0 0 138 52">
+      <text x="28" y="30" font-size="12" font-weight="bold" text-anchor="middle">Cl</text>
+      <line x1="40" y1="26" x2="58" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="69" y="30" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+      <circle cx="65" cy="13" r="1.8"/><circle cx="73" cy="13" r="1.8"/>
+      <circle cx="65" cy="39" r="1.8"/><circle cx="73" cy="39" r="1.8"/>
+      <line x1="80" y1="26" x2="98" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="110" y="30" font-size="12" font-weight="bold" text-anchor="middle">Cl</text>
+      <circle cx="14" cy="22" r="1.5"/><circle cx="14" cy="29" r="1.5"/><circle cx="24" cy="14" r="1.5"/><circle cx="31" cy="14" r="1.5"/><circle cx="24" cy="37" r="1.5"/><circle cx="31" cy="37" r="1.5"/>
+      <circle cx="124" cy="22" r="1.5"/><circle cx="124" cy="29" r="1.5"/><circle cx="107" cy="14" r="1.5"/><circle cx="114" cy="14" r="1.5"/><circle cx="107" cy="37" r="1.5"/><circle cx="114" cy="37" r="1.5"/>
+    </svg>`;
+  }
+  if (type === "A") { // 1 LP on S
+    return `<svg width="138" height="52" viewBox="0 0 138 52">
+      <text x="28" y="30" font-size="12" font-weight="bold" text-anchor="middle">Cl</text>
+      <line x1="40" y1="26" x2="58" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="69" y="30" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+      <circle cx="65" cy="13" r="1.8"/><circle cx="73" cy="13" r="1.8"/>
+      <line x1="80" y1="26" x2="98" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="110" y="30" font-size="12" font-weight="bold" text-anchor="middle">Cl</text>
+      <circle cx="14" cy="22" r="1.5"/><circle cx="14" cy="29" r="1.5"/>
+      <circle cx="124" cy="22" r="1.5"/><circle cx="124" cy="29" r="1.5"/>
+    </svg>`;
+  }
+  if (type === "C") { // Double bonds Cl=S=Cl
+    return `<svg width="138" height="52" viewBox="0 0 138 52">
+      <text x="28" y="30" font-size="12" font-weight="bold" text-anchor="middle">Cl</text>
+      <line x1="40" y1="24" x2="58" y2="24" stroke="#0f172a" stroke-width="1.4"/><line x1="40" y1="29" x2="58" y2="29" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="69" y="30" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+      <line x1="80" y1="24" x2="98" y2="24" stroke="#0f172a" stroke-width="1.4"/><line x1="80" y1="29" x2="98" y2="29" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="110" y="30" font-size="12" font-weight="bold" text-anchor="middle">Cl</text>
+      <circle cx="24" cy="14" r="1.5"/><circle cx="31" cy="14" r="1.5"/><circle cx="107" cy="14" r="1.5"/><circle cx="114" cy="14" r="1.5"/>
+    </svg>`;
+  }
+  return `<svg width="138" height="52" viewBox="0 0 138 52">
+    <text x="28" y="30" font-size="12" font-weight="bold" text-anchor="middle">Cl</text>
+    <line x1="40" y1="26" x2="58" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="69" y="30" font-size="13" font-weight="bold" text-anchor="middle">S</text>
+    <circle cx="65" cy="13" r="1.8"/><circle cx="73" cy="13" r="1.8"/><circle cx="65" cy="39" r="1.8"/><circle cx="73" cy="39" r="1.8"/>
+    <line x1="80" y1="26" x2="98" y2="26" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="110" y="30" font-size="12" font-weight="bold" text-anchor="middle">Cl</text>
+  </svg>`;
+}
+
+function lewisCOCl2Opt(type) {
+  if (type === "B") { // Correct COCl2: Cl-C(=O)-Cl, 2 LP on O, 3 LP on each Cl
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="42" font-size="12" font-weight="bold" text-anchor="middle">C</text>
+      <line x1="66" y1="30" x2="66" y2="18" stroke="#0f172a" stroke-width="1.4"/><line x1="70" y1="30" x2="70" y2="18" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="68" y="15" font-size="12" font-weight="bold" text-anchor="middle">O</text>
+      <circle cx="55" cy="9" r="1.5"/><circle cx="55" cy="15" r="1.5"/><circle cx="81" cy="9" r="1.5"/><circle cx="81" cy="15" r="1.5"/>
+      <line x1="58" y1="40" x2="40" y2="48" stroke="#0f172a" stroke-width="1.4"/><line x1="78" y1="40" x2="96" y2="48" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="31" y="54" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+      <text x="105" y="54" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+      <circle cx="19" cy="47" r="1.4"/><circle cx="19" cy="53" r="1.4"/><circle cx="27" cy="40" r="1.4"/><circle cx="34" cy="40" r="1.4"/><circle cx="27" cy="60" r="1.4"/><circle cx="34" cy="60" r="1.4"/>
+      <circle cx="117" cy="47" r="1.4"/><circle cx="117" cy="53" r="1.4"/><circle cx="102" cy="40" r="1.4"/><circle cx="109" cy="40" r="1.4"/><circle cx="102" cy="60" r="1.4"/><circle cx="109" cy="60" r="1.4"/>
+    </svg>`;
+  }
+  if (type === "A") { // Single C-O + LP on C
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="42" font-size="12" font-weight="bold" text-anchor="middle">C</text>
+      <circle cx="64" cy="56" r="1.7"/><circle cx="72" cy="56" r="1.7"/>
+      <line x1="68" y1="30" x2="68" y2="18" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="68" y="15" font-size="12" font-weight="bold" text-anchor="middle">O</text>
+      <circle cx="55" cy="9" r="1.5"/><circle cx="55" cy="15" r="1.5"/><circle cx="81" cy="9" r="1.5"/><circle cx="81" cy="15" r="1.5"/><circle cx="64" cy="3" r="1.5"/><circle cx="72" cy="3" r="1.5"/>
+      <line x1="58" y1="40" x2="40" y2="48" stroke="#0f172a" stroke-width="1.4"/><line x1="78" y1="40" x2="96" y2="48" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="31" y="54" font-size="11" font-weight="bold" text-anchor="middle">Cl</text><text x="105" y="54" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+    </svg>`;
+  }
+  if (type === "C") { // Triple C≡O
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="42" font-size="12" font-weight="bold" text-anchor="middle">C</text>
+      <line x1="64" y1="30" x2="64" y2="18" stroke="#0f172a" stroke-width="1.2"/><line x1="68" y1="30" x2="68" y2="18" stroke="#0f172a" stroke-width="1.2"/><line x1="72" y1="30" x2="72" y2="18" stroke="#0f172a" stroke-width="1.2"/>
+      <text x="68" y="15" font-size="12" font-weight="bold" text-anchor="middle">O</text>
+      <circle cx="64" cy="3" r="1.5"/><circle cx="72" cy="3" r="1.5"/>
+      <line x1="58" y1="40" x2="40" y2="48" stroke="#0f172a" stroke-width="1.4"/><line x1="78" y1="40" x2="96" y2="48" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="31" y="54" font-size="11" font-weight="bold" text-anchor="middle">Cl</text><text x="105" y="54" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+    </svg>`;
+  }
+  return `<svg width="136" height="68" viewBox="0 0 136 68">
+    <text x="68" y="42" font-size="12" font-weight="bold" text-anchor="middle">C</text>
+    <line x1="66" y1="30" x2="66" y2="18" stroke="#0f172a" stroke-width="1.4"/><line x1="70" y1="30" x2="70" y2="18" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="68" y="15" font-size="12" font-weight="bold" text-anchor="middle">O</text>
+    <line x1="58" y1="40" x2="40" y2="48" stroke="#0f172a" stroke-width="1.4"/><line x1="78" y1="40" x2="96" y2="48" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="31" y="54" font-size="11" font-weight="bold" text-anchor="middle">Cl</text><text x="105" y="54" font-size="11" font-weight="bold" text-anchor="middle">Cl</text>
+  </svg>`;
+}
+function lewisSiF4Opt(type) {
+  return svgTetra("Si", "F", type === "D" ? "correct" : (type === "A" ? "dbl" : (type === "B" ? "lp_center" : "no_lp")));
+}
+function lewisPBr3Opt(type) {
+  if (type === "A") { // Correct PBr3
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="34" font-size="13" font-weight="bold" text-anchor="middle">P</text>
+      <circle cx="64" cy="15" r="1.8"/><circle cx="72" cy="15" r="1.8"/>
+      <line x1="58" y1="30" x2="38" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="78" y1="30" x2="98" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="68" y1="39" x2="68" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="27" y="34" font-size="11" font-weight="bold" text-anchor="middle">Br</text>
+      <text x="109" y="34" font-size="11" font-weight="bold" text-anchor="middle">Br</text>
+      <text x="68" y="61" font-size="11" font-weight="bold" text-anchor="middle">Br</text>
+      <circle cx="14" cy="26" r="1.5"/><circle cx="14" cy="33" r="1.5"/><circle cx="24" cy="18" r="1.5"/><circle cx="31" cy="18" r="1.5"/><circle cx="24" cy="40" r="1.5"/><circle cx="31" cy="40" r="1.5"/>
+      <circle cx="122" cy="26" r="1.5"/><circle cx="122" cy="33" r="1.5"/><circle cx="105" cy="18" r="1.5"/><circle cx="112" cy="18" r="1.5"/><circle cx="105" cy="40" r="1.5"/><circle cx="112" cy="40" r="1.5"/>
+      <circle cx="54" cy="54" r="1.5"/><circle cx="54" cy="60" r="1.5"/><circle cx="82" cy="54" r="1.5"/><circle cx="82" cy="60" r="1.5"/><circle cx="64" cy="66" r="1.5"/><circle cx="72" cy="66" r="1.5"/>
+    </svg>`;
+  }
+  if (type === "B") { // Missing LP on P
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="34" font-size="13" font-weight="bold" text-anchor="middle">P</text>
+      <line x1="58" y1="30" x2="38" y2="30" stroke="#0f172a" stroke-width="1.5"/><line x1="78" y1="30" x2="98" y2="30" stroke="#0f172a" stroke-width="1.5"/><line x1="68" y1="39" x2="68" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="27" y="34" font-size="11" font-weight="bold" text-anchor="middle">Br</text><text x="109" y="34" font-size="11" font-weight="bold" text-anchor="middle">Br</text><text x="68" y="61" font-size="11" font-weight="bold" text-anchor="middle">Br</text>
+      <circle cx="14" cy="26" r="1.5"/><circle cx="14" cy="33" r="1.5"/><circle cx="122" cy="26" r="1.5"/><circle cx="122" cy="33" r="1.5"/>
+    </svg>`;
+  }
+  if (type === "C") { // Double bond to Br
+    return `<svg width="136" height="68" viewBox="0 0 136 68">
+      <text x="68" y="34" font-size="13" font-weight="bold" text-anchor="middle">P</text>
+      <circle cx="64" cy="15" r="1.8"/><circle cx="72" cy="15" r="1.8"/>
+      <line x1="58" y1="28" x2="38" y2="28" stroke="#0f172a" stroke-width="1.4"/><line x1="58" y1="32" x2="38" y2="32" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="78" y1="30" x2="98" y2="30" stroke="#0f172a" stroke-width="1.5"/><line x1="68" y1="39" x2="68" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="27" y="34" font-size="11" font-weight="bold" text-anchor="middle">Br</text><text x="109" y="34" font-size="11" font-weight="bold" text-anchor="middle">Br</text><text x="68" y="61" font-size="11" font-weight="bold" text-anchor="middle">Br</text>
+    </svg>`;
+  }
+  return `<svg width="136" height="68" viewBox="0 0 136 68">
+    <text x="68" y="34" font-size="13" font-weight="bold" text-anchor="middle">P</text>
+    <circle cx="64" cy="15" r="1.8"/><circle cx="72" cy="15" r="1.8"/><circle cx="59" cy="20" r="1.8"/><circle cx="77" cy="20" r="1.8"/>
+    <line x1="58" y1="30" x2="38" y2="30" stroke="#0f172a" stroke-width="1.5"/><line x1="78" y1="30" x2="98" y2="30" stroke="#0f172a" stroke-width="1.5"/><line x1="68" y1="39" x2="68" y2="49" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="27" y="34" font-size="11" font-weight="bold" text-anchor="middle">Br</text><text x="109" y="34" font-size="11" font-weight="bold" text-anchor="middle">Br</text><text x="68" y="61" font-size="11" font-weight="bold" text-anchor="middle">Br</text>
+  </svg>`;
+}
+
+const SVG_PENTANE_BUTANOL_TBL = `
+<table class="clean-table">
+  <tr><th>Compound</th><th>Molar Mass</th><th>Structure</th></tr>
+  <tr>
+    <td><strong>Pentane</strong><br>C<sub>5</sub>H<sub>12</sub></td><td>72 g/mol</td>
+    <td><svg width="138" height="44" viewBox="0 0 138 44">
+      <text x="69" y="25" font-size="10.5" font-weight="bold" text-anchor="middle">CH<tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2">&ndash;CH</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">&ndash;CH</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">&ndash;CH</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">&ndash;CH</tspan><tspan dy="2" font-size="7.5">3</tspan></text>
+    </svg></td>
+  </tr>
+  <tr>
+    <td><strong>Butan-1-ol</strong><br>C<sub>4</sub>H<sub>9</sub>OH</td><td>74 g/mol</td>
+    <td><svg width="138" height="44" viewBox="0 0 138 44">
+      <text x="69" y="25" font-size="10.5" font-weight="bold" text-anchor="middle">CH<tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2">&ndash;CH</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">&ndash;CH</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">&ndash;CH</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">&ndash;O&ndash;H</tspan></text>
+    </svg></td>
+  </tr>
+</table>`;
+
+const SVG_ETHANE_METHANOL_TBL = `
+<table class="clean-table">
+  <tr><th>Compound</th><th>Molar Mass</th><th>Structure</th></tr>
+  <tr>
+    <td><strong>Ethane</strong><br>C<sub>2</sub>H<sub>6</sub></td><td>30 g/mol</td>
+    <td><svg width="128" height="54" viewBox="0 0 128 54">
+      <text x="20" y="31" font-size="10">H</text><line x1="28" y1="27" x2="40" y2="27" stroke="#000"/>
+      <text x="42" y="31" font-size="10" font-weight="bold">C</text><line x1="50" y1="27" x2="66" y2="27" stroke="#000"/>
+      <text x="68" y="31" font-size="10" font-weight="bold">C</text><line x1="76" y1="27" x2="88" y2="27" stroke="#000"/>
+      <text x="90" y="31" font-size="10">H</text>
+      <line x1="45" y1="20" x2="45" y2="12" stroke="#000"/><text x="42" y="10" font-size="9">H</text>
+      <line x1="71" y1="20" x2="71" y2="12" stroke="#000"/><text x="68" y="10" font-size="9">H</text>
+      <line x1="45" y1="34" x2="45" y2="42" stroke="#000"/><text x="42" y="51" font-size="9">H</text>
+      <line x1="71" y1="34" x2="71" y2="42" stroke="#000"/><text x="68" y="51" font-size="9">H</text>
+    </svg></td>
+  </tr>
+  <tr>
+    <td><strong>Methanol</strong><br>CH<sub>3</sub>OH</td><td>32 g/mol</td>
+    <td><svg width="128" height="54" viewBox="0 0 128 54">
+      <text x="20" y="31" font-size="10">H</text><line x1="28" y1="27" x2="40" y2="27" stroke="#000"/>
+      <text x="42" y="31" font-size="10" font-weight="bold">C</text><line x1="50" y1="27" x2="66" y2="27" stroke="#000"/>
+      <text x="68" y="31" font-size="10" font-weight="bold">O</text><line x1="77" y1="27" x2="89" y2="27" stroke="#000"/>
+      <text x="91" y="31" font-size="10" font-weight="bold">H</text>
+      <line x1="45" y1="20" x2="45" y2="12" stroke="#000"/><text x="42" y="10" font-size="9">H</text>
+      <line x1="45" y1="34" x2="45" y2="42" stroke="#000"/><text x="42" y="51" font-size="9">H</text>
+    </svg></td>
+  </tr>
+</table>`;
+
+const SVG_TEST_TUBE_CYCLO = `
+<svg width="185" height="110" viewBox="0 0 185 110">
+  <path d="M24,10 L24,80 A18,18 0 0,0 60,80 L60,10" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+  <rect x="25" y="24" width="34" height="31" fill="#fef9c3"/>
+  <path d="M25,55 L59,55 L59,80 A17,17 0 0,1 25,80 Z" fill="#dbeafe"/>
+  <line x1="24" y1="55" x2="60" y2="55" stroke="#0f172a" stroke-width="1.3"/>
+  <line x1="60" y1="39" x2="74" y2="39" stroke="#334155"/>
+  <text x="78" y="37" font-size="9.5" font-weight="bold">Cyclohexane</text>
+  <text x="78" y="48" font-size="8.5" fill="#475569">(C<tspan dy="2" font-size="6.5">6</tspan><tspan dy="-2">H</tspan><tspan dy="2" font-size="6.5">12</tspan><tspan dy="-2">, top)</tspan></text>
+  <line x1="60" y1="76" x2="74" y2="76" stroke="#334155"/>
+  <text x="78" y="74" font-size="9.5" font-weight="bold">Water</text>
+  <text x="78" y="85" font-size="8.5" fill="#475569">(H<tspan dy="2" font-size="6.5">2</tspan><tspan dy="-2">O, bottom)</tspan></text>
+</svg>`;
+
+function buildLabConfig(seed, labVariant) {
+  const isBase = !seed || seed === 0;
+  const rng = mulberry32((seed || 1) + 7919);
+
+  // ---- LAB 1 ----
+  const lab1Trials = [
+    { mMetal: 150.0, tMetal: 91.0, mWater: 150.0, tWaterInit: 19.0, tFinal: 25.0, qWater: 3762, cMetal: 0.38, metal: "Brass", dTMetal: 66.0 },
+    { mMetal: 55.0, tMetal: 98.0, mWater: 180.0, tWaterInit: 17.0, tFinal: 22.0, qWater: 3762, cMetal: 0.90, metal: "Aluminum", dTMetal: 76.0 },
+    { mMetal: 190.0, tMetal: 79.0, mWater: 120.0, tWaterInit: 19.0, tFinal: 24.0, qWater: 2508, cMetal: 0.24, metal: "Silver", dTMetal: 55.0 },
+    { mMetal: 275.0, tMetal: 98.0, mWater: 130.0, tWaterInit: 17.0, tFinal: 22.0, qWater: 2717, cMetal: 0.13, metal: "Gold", dTMetal: 76.0 },
+    { mMetal: 55.0, tMetal: 98.0, mWater: 90.0, tWaterInit: 17.0, tFinal: 22.0, qWater: 1881, cMetal: 0.45, metal: "Iron", dTMetal: 76.0 }
+  ];
+  const trial = isBase ? lab1Trials[0] : rngPick(rng, lab1Trials);
+
+  const lab1Errors = [
+    {
+      prompt: `Suppose the student transferred the hot metal slowly, so it cooled slightly in the air before entering the water (even though the student still recorded ${trial.tMetal.toFixed(1)}&deg;C as the start temperature).`,
+      tfinalAns: "lower", cAns: "low",
+      explain: "(1) Final water temp is lower because the metal lost heat to the air before entering the water. (2) Smaller water &Delta;T gives smaller q, so calculated c is too low."
+    },
+    {
+      prompt: `Suppose some water splashed out of the foam cup <em>before</em> adding the hot metal, so less water was actually inside than the student recorded.`,
+      tfinalAns: "higher", cAns: "high",
+      explain: "(1) With less water absorbing the same heat, the water reaches a higher final temperature. (2) Calculating with the larger recorded water mass inflates q and makes calculated c too high."
+    },
+    {
+      prompt: `Suppose the hot metal carried extra drops of ${trial.tMetal.toFixed(1)}&deg;C hot-bath water on its surface when transferred into the calorimeter cup.`,
+      tfinalAns: "higher", cAns: "high",
+      explain: "(1) The extra hot water adds heat to the cup, making final water temperature higher than expected. (2) Higher &Delta;T gives larger q, so calculated c is too high."
+    }
+  ];
+  const err1d = isBase ? lab1Errors[0] : rngPick(rng, lab1Errors);
+
+  const lab1Gases = [
+    { v1: 45.0, t1C: 27, t2C: -33, t1K: 300, t2K: 240, v2: 36.0, mode: "cooled", ansKey: "slower_in", dirWord: "inward",
+      kmtText: "Particles move slower and hit inside walls with less force/frequency, so outside air pushes the piston inward.",
+      terms: ["slow", "kinetic", "speed", "collision", "hit", "force", "pressure", "inward"],
+      explain: "T1 = 300 K, T2 = 240 K. V2 = 45.0 &times; (240/300) = 36.0 mL. Cooling slows particles so they hit inside walls less often/hard; outside air pushes piston inward." },
+    { v1: 75.0, t1C: 27, t2C: -73, t1K: 300, t2K: 200, v2: 50.0, mode: "cooled", ansKey: "slower_in", dirWord: "inward",
+      kmtText: "Particles move slower and hit inside walls with less force/frequency, so outside air pushes the piston inward.",
+      terms: ["slow", "kinetic", "speed", "collision", "hit", "force", "pressure", "inward"],
+      explain: "T1 = 300 K, T2 = 200 K. V2 = 75.0 &times; (200/300) = 50.0 mL. Cooling slows particles so they hit inside walls less often/hard; outside air pushes piston inward." },
+    { v1: 60.0, t1C: 27, t2C: 127, t1K: 300, t2K: 400, v2: 80.0, mode: "warmed", ansKey: "faster_out", dirWord: "outward",
+      kmtText: "Particles move faster and hit inside walls more often with greater force, pushing the piston outward.",
+      terms: ["fast", "kinetic", "speed", "collision", "hit", "force", "pressure", "outward", "expand"],
+      explain: "T1 = 300 K, T2 = 400 K. V2 = 60.0 &times; (400/300) = 80.0 mL. Heating speeds particles so collisions are harder/more frequent, pushing piston outward." },
+    { v1: 50.0, t1C: 27, t2C: 87, t1K: 300, t2K: 360, v2: 60.0, mode: "warmed", ansKey: "faster_out", dirWord: "outward",
+      kmtText: "Particles move faster and hit inside walls more often with greater force, pushing the piston outward.",
+      terms: ["fast", "kinetic", "speed", "collision", "hit", "force", "pressure", "outward", "expand"],
+      explain: "T1 = 300 K, T2 = 360 K. V2 = 50.0 &times; (360/300) = 60.0 mL. Heating speeds particles so collisions are harder/more frequent, pushing piston outward." }
+  ];
+  const gas1e = isBase ? lab1Gases[0] : rngPick(rng, lab1Gases);
+
+  const lab1Claims = [
+    {
+      prompt: 'A classmate watches liquid water freeze into ice at 0&deg;C and says: <em>"While the water freezes at 0&deg;C, the water particles keep slowing down as heat leaves."</em>',
+      optDisagree: "Incorrect / Disagree &mdash; average particle speed stays constant at 0&deg;C.",
+      optAgree: "Correct / Agree &mdash; particles slow down during freezing.",
+      explain: "Disagree: Temperature stays at 0&deg;C during freezing, so average kinetic energy (particle speed) stays constant while potential energy decreases as attractions pull molecules into a solid."
+    },
+    {
+      prompt: 'A classmate watches liquid ethanol boil into gas at 78&deg;C and says: <em>"While ethanol boils at 78&deg;C, its molecules keep speeding up rapidly as heat is added."</em>',
+      optDisagree: "Incorrect / Disagree &mdash; average particle speed stays constant at 78&deg;C.",
+      optAgree: "Correct / Agree &mdash; molecules speed up continuously during boiling.",
+      explain: "Disagree: Temperature stays at 78&deg;C during boiling, so average kinetic energy stays constant while added heat increases potential energy by breaking intermolecular attractions."
+    },
+    {
+      prompt: 'A classmate watches steam condense into liquid water at 100&deg;C and says: <em>"While steam condenses at 100&deg;C, water particles keep slowing down."</em>',
+      optDisagree: "Incorrect / Disagree &mdash; average particle speed stays constant at 100&deg;C.",
+      optAgree: "Correct / Agree &mdash; particles slow down during condensation.",
+      explain: "Disagree: During condensation at 100&deg;C, temperature is constant, so average kinetic energy stays constant while potential energy decreases."
+    }
+  ];
+  const claim1f = isBase ? lab1Claims[0] : rngPick(rng, lab1Claims);
+
+  // ---- LAB 2 (3 CURATED VARIANTS) ----
+  const letters = ["A", "B", "C", "D"];
+  function makePerm(origAns) {
+    const order = isBase ? ["A", "B", "C", "D"] : rngShuffle(rng, ["A", "B", "C", "D"]);
+    return { order, ansLetter: letters[order.indexOf(origAns)] };
+  }
+
+  const lab2Variants = [
+    {
+      variantName: "V1",
+      mols: [
+        { key: "cs2", fKey: "f_2a_cs2", formulaHtml: "CS<sub>2</sub>", title: "CS<sub>2</sub> (16 valence e<sup>&minus;</sup>)", promptHint: "<strong>CS<sub>2</sub></strong> (C is center)", svgFn: lewisCS2Opt, baseAns: "A", shape: "Linear", pol: "Nonpolar" },
+        { key: "nf3", fKey: "f_2a_nf3", formulaHtml: "NF<sub>3</sub>", title: "NF<sub>3</sub> (26 valence e<sup>&minus;</sup>)", promptHint: "<strong>NF<sub>3</sub></strong>", svgFn: lewisNF3Opt, baseAns: "C", shape: "Trigonal pyramidal", pol: "Polar" },
+        { key: "of2", fKey: "f_2a_of2", formulaHtml: "OF<sub>2</sub>", title: "OF<sub>2</sub> (20 valence e<sup>&minus;</sup>)", promptHint: "<strong>OF<sub>2</sub></strong>", svgFn: lewisOF2Opt, baseAns: "B", shape: "Bent", pol: "Polar" }
+      ],
+      part2c: {
+        prompt: '<span class="tv">Explain</span> why <strong>NF<sub>3</sub></strong> is a polar molecule while <strong>CS<sub>2</sub></strong> is a nonpolar molecule, even though both contain polar covalent bonds.',
+        opts: [
+          { v: "sym_cancel", t: "CS2 is symmetrical (linear) so bond dipoles cancel; NF3 has a lone pair (asymmetrical trigonal pyramidal) so dipoles do not cancel." },
+          { v: "other_ionic", t: "CS2 is ionic and NF3 is nonpolar." },
+          { v: "other_flip", t: "NF3 is symmetrical while CS2 has a lone pair on carbon." }
+        ],
+        expTerms: ["symmet", "cancel", "asymmet", "lone pair", "linear", "pyramidal"],
+        explain: "CS2 is symmetrical linear so opposite dipoles cancel; NF3 has a lone pair making it asymmetrical trigonal pyramidal so dipoles do not cancel."
+      },
+      part2d: {
+        leftKey: "prop", rightKey: "eth",
+        leftName: "Propane", rightName: "Ethanol",
+        promptIntro: "Look at the structures and molar masses for <strong>propane</strong> and <strong>ethanol</strong>.",
+        tableHtml: SVG_PROPANE_ETHANOL_TBL,
+        claimRightText: "Ethanol has the higher boiling point.",
+        claimWrongText: "Propane has the higher boiling point.",
+        claimSameText: "Both have the same boiling point because molar masses are ~45 g/mol.",
+        explain: "Propane: LDF only. Ethanol: LDF, Dipole-Dipole, Hydrogen Bonding. Ethanol has a higher boiling point because hydrogen bonds are much stronger and require more heat energy to separate molecules."
+      },
+      part2e: {
+        prompt: 'Water and hexane (C<sub>6</sub>H<sub>14</sub>) are placed in a test tube and form two separate layers. Solid naphthalene (<strong>C<sub>10</sub>H<sub>8</sub></strong>, made only of carbon and hydrogen) is added and shaken. <span class="tv">Make a claim</span> about which layer dissolves more naphthalene and <span class="tv">Justify</span> using particle interactions.',
+        svg: SVG_TEST_TUBE,
+        soluteLabel: "C<sub>10</sub>H<sub>8</sub>",
+        layerOpts: [
+          { v: "Hexane", t: "Hexane (top layer)" },
+          { v: "Water", t: "Water (bottom layer)" }
+        ],
+        ansLayer: "Hexane",
+        whyOpts: [
+          { v: "like_ldf", t: "Water strongly H-bonds to itself and excludes nonpolar C10H8; hexane and C10H8 mix via similar LDFs." },
+          { v: "wrong_1", t: "Water breaks C10H8 into positive and negative ions." },
+          { v: "wrong_2", t: "Hexane forms hydrogen bonds with C10H8." }
+        ],
+        ansWhy: "like_ldf",
+        expTerms: ["nonpolar", "polar", "hydrogen", "ldf", "dispersion", "attract", "push", "exclude", "mix"],
+        explain: "Claim: Hexane (top layer). Nonpolar C10H8 mixes easily with nonpolar hexane via LDFs, whereas polar water attracts itself strongly with H-bonds and excludes C10H8."
+      }
+    },
+    {
+      variantName: "V2",
+      mols: [
+        { key: "hcn", fKey: "f_2a_hcn", formulaHtml: "HCN", title: "HCN (10 valence e<sup>&minus;</sup>)", promptHint: "<strong>HCN</strong> (C is center)", svgFn: lewisHCNOpt, baseAns: "A", shape: "Linear", pol: "Polar" },
+        { key: "ccl4", fKey: "f_2a_ccl4", formulaHtml: "CCl<sub>4</sub>", title: "CCl<sub>4</sub> (32 valence e<sup>&minus;</sup>)", promptHint: "<strong>CCl<sub>4</sub></strong>", svgFn: lewisCCl4Opt, baseAns: "C", shape: "Tetrahedral", pol: "Nonpolar" },
+        { key: "scl2", fKey: "f_2a_scl2", formulaHtml: "SCl<sub>2</sub>", title: "SCl<sub>2</sub> (20 valence e<sup>&minus;</sup>)", promptHint: "<strong>SCl<sub>2</sub></strong>", svgFn: lewisSCl2Opt, baseAns: "B", shape: "Bent", pol: "Polar" }
+      ],
+      part2c: {
+        prompt: '<span class="tv">Explain</span> why <strong>SCl<sub>2</sub></strong> is a polar molecule while <strong>CCl<sub>4</sub></strong> is a nonpolar molecule, even though both contain polar covalent bonds.',
+        opts: [
+          { v: "sym_cancel", t: "CCl4 is symmetrical (tetrahedral) so bond dipoles cancel; SCl2 has lone pairs on S (asymmetrical bent) so dipoles do not cancel." },
+          { v: "other_ionic", t: "CCl4 is ionic and SCl2 is nonpolar." },
+          { v: "other_flip", t: "SCl2 is symmetrical linear while CCl4 has lone pairs on carbon." }
+        ],
+        expTerms: ["symmet", "cancel", "asymmet", "lone pair", "tetrahedral", "bent"],
+        explain: "CCl4 is symmetrical tetrahedral so bond dipoles cancel evenly; SCl2 has 2 lone pairs on sulfur making it asymmetrical bent so dipoles do not cancel."
+      },
+      part2d: {
+        leftKey: "pent", rightKey: "butol",
+        leftName: "Pentane", rightName: "Butan-1-ol",
+        promptIntro: "Look at the structures and molar masses for <strong>pentane</strong> and <strong>butan-1-ol</strong>.",
+        tableHtml: SVG_PENTANE_BUTANOL_TBL,
+        claimRightText: "Butan-1-ol has the higher boiling point.",
+        claimWrongText: "Pentane has the higher boiling point.",
+        claimSameText: "Both have the same boiling point because molar masses are ~73 g/mol.",
+        explain: "Pentane: LDF only. Butan-1-ol: LDF, Dipole-Dipole, Hydrogen Bonding. Butan-1-ol has a higher boiling point because hydrogen bonds are much stronger and require more heat energy to separate molecules."
+      },
+      part2e: {
+        prompt: 'Water and hexane (C<sub>6</sub>H<sub>14</sub>) are placed in a test tube and form two separate layers. Solid calcium chloride (<strong>CaCl<sub>2</sub></strong>, an ionic salt) is added and shaken. <span class="tv">Make a claim</span> about which layer dissolves CaCl<sub>2</sub> and <span class="tv">Justify</span> using particle interactions.',
+        svg: SVG_TEST_TUBE,
+        soluteLabel: "CaCl<sub>2</sub>",
+        layerOpts: [
+          { v: "Hexane", t: "Hexane (top layer)" },
+          { v: "Water", t: "Water (bottom layer)" }
+        ],
+        ansLayer: "Water",
+        whyOpts: [
+          { v: "like_ldf", t: "Polar water molecules attract Ca2+ and Cl- ions strongly via ion-dipole forces; nonpolar hexane only has weak LDFs." },
+          { v: "wrong_1", t: "Hexane pulls CaCl2 apart by forming hydrogen bonds with chloride ions." },
+          { v: "wrong_2", t: "CaCl2 is a nonpolar molecule so it floats into hexane." }
+        ],
+        ansWhy: "like_ldf",
+        expTerms: ["ion", "dipole", "polar", "water", "nonpolar", "hexane", "attract", "charge"],
+        explain: "Claim: Water (bottom layer). Polar water molecules form strong ion-dipole attractions with Ca2+ and Cl- ions, whereas hexane cannot stabilize charged ions."
+      }
+    },
+    {
+      variantName: "V3",
+      mols: [
+        { key: "cocl2", fKey: "f_2a_cocl2", formulaHtml: "COCl<sub>2</sub>", title: "COCl<sub>2</sub> (24 valence e<sup>&minus;</sup>)", promptHint: "<strong>COCl<sub>2</sub></strong> (C is center)", svgFn: lewisCOCl2Opt, baseAns: "B", shape: "Trigonal planar", pol: "Polar" },
+        { key: "sif4", fKey: "f_2a_sif4", formulaHtml: "SiF<sub>4</sub>", title: "SiF<sub>4</sub> (32 valence e<sup>&minus;</sup>)", promptHint: "<strong>SiF<sub>4</sub></strong>", svgFn: lewisSiF4Opt, baseAns: "D", shape: "Tetrahedral", pol: "Nonpolar" },
+        { key: "pbr3", fKey: "f_2a_pbr3", formulaHtml: "PBr<sub>3</sub>", title: "PBr<sub>3</sub> (26 valence e<sup>&minus;</sup>)", promptHint: "<strong>PBr<sub>3</sub></strong>", svgFn: lewisPBr3Opt, baseAns: "A", shape: "Trigonal pyramidal", pol: "Polar" }
+      ],
+      part2c: {
+        prompt: '<span class="tv">Explain</span> why <strong>PBr<sub>3</sub></strong> is a polar molecule while <strong>SiF<sub>4</sub></strong> is a nonpolar molecule, even though both contain polar covalent bonds.',
+        opts: [
+          { v: "sym_cancel", t: "SiF4 is symmetrical (tetrahedral) so bond dipoles cancel; PBr3 has a lone pair (asymmetrical trigonal pyramidal) so dipoles do not cancel." },
+          { v: "other_ionic", t: "SiF4 is ionic and PBr3 is nonpolar." },
+          { v: "other_flip", t: "PBr3 is symmetrical while SiF4 has a lone pair on silicon." }
+        ],
+        expTerms: ["symmet", "cancel", "asymmet", "lone pair", "tetrahedral", "pyramidal"],
+        explain: "SiF4 is symmetrical tetrahedral so bond dipoles cancel evenly; PBr3 has a lone pair making it asymmetrical trigonal pyramidal so dipoles do not cancel."
+      },
+      part2d: {
+        leftKey: "ethn", rightKey: "meth",
+        leftName: "Ethane", rightName: "Methanol",
+        promptIntro: "Look at the structures and molar masses for <strong>ethane</strong> and <strong>methanol</strong>.",
+        tableHtml: SVG_ETHANE_METHANOL_TBL,
+        claimRightText: "Methanol has the higher boiling point.",
+        claimWrongText: "Ethane has the higher boiling point.",
+        claimSameText: "Both have the same boiling point because molar masses are ~31 g/mol.",
+        explain: "Ethane: LDF only. Methanol: LDF, Dipole-Dipole, Hydrogen Bonding. Methanol has a higher boiling point because hydrogen bonds are much stronger and require more heat energy to separate molecules."
+      },
+      part2e: {
+        prompt: 'Water and cyclohexane (C<sub>6</sub>H<sub>12</sub>) are placed in a test tube and form two separate layers. Solid iodine (<strong>I<sub>2</sub></strong>) is added and shaken. <span class="tv">Make a claim</span> about which layer dissolves more iodine and <span class="tv">Justify</span> using particle interactions.',
+        svg: SVG_TEST_TUBE_CYCLO,
+        soluteLabel: "I<sub>2</sub>",
+        layerOpts: [
+          { v: "Cyclohexane", t: "Cyclohexane (top layer)" },
+          { v: "Water", t: "Water (bottom layer)" }
+        ],
+        ansLayer: "Cyclohexane",
+        whyOpts: [
+          { v: "like_ldf", t: "Water strongly H-bonds to itself and excludes nonpolar I2; cyclohexane and I2 mix via similar LDFs." },
+          { v: "wrong_1", t: "Water breaks I2 into metallic ions." },
+          { v: "wrong_2", t: "Cyclohexane forms hydrogen bonds with I2." }
+        ],
+        ansWhy: "like_ldf",
+        expTerms: ["nonpolar", "polar", "hydrogen", "ldf", "dispersion", "attract", "push", "exclude", "mix"],
+        explain: "Claim: Cyclohexane (top layer). Nonpolar I2 mixes easily with nonpolar cyclohexane via LDFs, whereas polar water attracts itself strongly with H-bonds and excludes I2."
+      }
+    }
+  ];
+  const rawLab2 = lab2Variants[labVariant % 3];
+  const lab2 = {
+    ...rawLab2,
+    mols: rawLab2.mols.map(m => {
+      const p = makePerm(m.baseAns);
+      return { ...m, optOrder: p.order, ansLetter: p.ansLetter };
+    }),
+    part2eLayerOpts: isBase ? rawLab2.part2e.layerOpts : rngShuffle(rng, rawLab2.part2e.layerOpts),
+    part2eWhyOpts: isBase ? rawLab2.part2e.whyOpts : rngShuffle(rng, rawLab2.part2e.whyOpts),
+    part2cOpts: isBase ? rawLab2.part2c.opts : rngShuffle(rng, rawLab2.part2c.opts)
+  };
+
+  // ---- LAB 3 (3 CURATED VARIANTS) ----
+  const lab3Variants = [
+    {
+      solidLabels: ["A", "B", "C", "D"],
+      rows: [
+        { id: "A", mp: "962&deg;C", dis: "No", condS: "Yes", condAq: "N/A", mal: "Yes", bond: "Metallic" },
+        { id: "B", mp: "146&deg;C", dis: "Yes", condS: "No", condAq: "No", mal: "No (brittle)", bond: "Polar Covalent" },
+        { id: "C", mp: "770&deg;C", dis: "Yes", condS: "No", condAq: "Yes", mal: "No (brittle)", bond: "Ionic" },
+        { id: "D", mp: "55&deg;C", dis: "No", condS: "No", condAq: "N/A", mal: "No (brittle)", bond: "Nonpolar Covalent" }
+      ],
+      ionicSolid: "Solid C", insolSolid: "Solid D", ionicMp: "770", insolMp: "55",
+      coulomb: {
+        rows: [["KBr","+1 / &minus;1","734&deg;C"],["KF","+1 / &minus;1","858&deg;C"],["CaO","+2 / &minus;2","2572&deg;C"]],
+        q1: "why is CaO &gt; KBr?",
+        q1Right: "CaO has larger ion charges (+2/&minus;2 vs +1/&minus;1), creating stronger electrostatic attraction.",
+        q1Wrong: "Ca2+ and O2&minus; are much larger ions so distance r is bigger.",
+        q1Terms: ["charge", "+2", "2+", "q", "strong"],
+        q1Exp: "(i) CaO has +2/&minus;2 charges vs +1/&minus;1 in KBr, creating stronger attraction.",
+        q2: "why is KF &gt; KBr?",
+        q2Right: "F&minus; is smaller than Br&minus;, so the distance (r) between ions is shorter and attraction is stronger.",
+        q2Wrong: "KF has larger ion charges than KBr.",
+        q2Terms: ["small", "radius", "size", "distance", "r ", "close", "short"],
+        q2Exp: "(ii) F&minus; is smaller than Br&minus;, so distance r is shorter and attraction is stronger."
+      },
+      sepS1Right: "Add water to dissolve Solid C, then filter to collect insoluble Solid D (and dry it).",
+      sepS1Melt: "Melt both solids at 55&deg;C and pour off Solid C.",
+      sepS2Right: "Evaporate the water from the filtered liquid to recover dry Solid C.",
+      sepS2Wrong: "Filter the clear salt water again through paper to trap dissolved Solid C."
+    },
+    {
+      solidLabels: ["P", "Q", "R", "S"],
+      rows: [
+        { id: "P", mp: "165&deg;C", dis: "Yes", condS: "No", condAq: "No", mal: "No (brittle)", bond: "Polar Covalent" },
+        { id: "Q", mp: "48&deg;C", dis: "No", condS: "No", condAq: "N/A", mal: "No (brittle)", bond: "Nonpolar Covalent" },
+        { id: "R", mp: "858&deg;C", dis: "Yes", condS: "No", condAq: "Yes", mal: "No (brittle)", bond: "Ionic" },
+        { id: "S", mp: "1064&deg;C", dis: "No", condS: "Yes", condAq: "N/A", mal: "Yes", bond: "Metallic" }
+      ],
+      ionicSolid: "Solid R", insolSolid: "Solid Q", ionicMp: "858", insolMp: "48",
+      coulomb: {
+        rows: [["LiBr","+1 / &minus;1","552&deg;C"],["LiF","+1 / &minus;1","845&deg;C"],["MgS","+2 / &minus;2","2000&deg;C"]],
+        q1: "why is MgS &gt; LiBr?",
+        q1Right: "MgS has larger ion charges (+2/&minus;2 vs +1/&minus;1), creating stronger electrostatic attraction.",
+        q1Wrong: "Mg2+ and S2&minus; are much larger ions so distance r is bigger.",
+        q1Terms: ["charge", "+2", "2+", "q", "strong"],
+        q1Exp: "(i) MgS has +2/&minus;2 charges vs +1/&minus;1 in LiBr, creating stronger attraction.",
+        q2: "why is LiF &gt; LiBr?",
+        q2Right: "F&minus; is smaller than Br&minus;, so the distance (r) between ions is shorter and attraction is stronger.",
+        q2Wrong: "LiF has larger ion charges than LiBr.",
+        q2Terms: ["small", "radius", "size", "distance", "r ", "close", "short"],
+        q2Exp: "(ii) F&minus; is smaller than Br&minus;, so distance r is shorter and attraction is stronger."
+      },
+      sepS1Right: "Add water to dissolve Solid R, then filter to collect insoluble Solid Q (and dry it).",
+      sepS1Melt: "Melt both solids at 48&deg;C and pour off Solid R.",
+      sepS2Right: "Evaporate the water from the filtered liquid to recover dry Solid R.",
+      sepS2Wrong: "Filter the clear salt water again through paper to trap dissolved Solid R."
+    },
+    {
+      solidLabels: ["1", "2", "3", "4"],
+      rows: [
+        { id: "1", mp: "62&deg;C", dis: "No", condS: "No", condAq: "N/A", mal: "No (brittle)", bond: "Nonpolar Covalent" },
+        { id: "2", mp: "993&deg;C", dis: "Yes", condS: "No", condAq: "Yes", mal: "No (brittle)", bond: "Ionic" },
+        { id: "3", mp: "650&deg;C", dis: "No", condS: "Yes", condAq: "N/A", mal: "Yes", bond: "Metallic" },
+        { id: "4", mp: "180&deg;C", dis: "Yes", condS: "No", condAq: "No", mal: "No (brittle)", bond: "Polar Covalent" }
+      ],
+      ionicSolid: "Solid 2", insolSolid: "Solid 1", ionicMp: "993", insolMp: "62",
+      coulomb: {
+        rows: [["NaI","+1 / &minus;1","661&deg;C"],["NaCl","+1 / &minus;1","801&deg;C"],["BaO","+2 / &minus;2","1923&deg;C"]],
+        q1: "why is BaO &gt; NaI?",
+        q1Right: "BaO has larger ion charges (+2/&minus;2 vs +1/&minus;1), creating stronger electrostatic attraction.",
+        q1Wrong: "Ba2+ and O2&minus; are much larger ions so distance r is bigger.",
+        q1Terms: ["charge", "+2", "2+", "q", "strong"],
+        q1Exp: "(i) BaO has +2/&minus;2 charges vs +1/&minus;1 in NaI, creating stronger attraction.",
+        q2: "why is NaCl &gt; NaI?",
+        q2Right: "Cl&minus; is smaller than I&minus;, so the distance (r) between ions is shorter and attraction is stronger.",
+        q2Wrong: "NaCl has larger ion charges than NaI.",
+        q2Terms: ["small", "radius", "size", "distance", "r ", "close", "short"],
+        q2Exp: "(ii) Cl&minus; is smaller than I&minus;, so distance r is shorter and attraction is stronger."
+      },
+      sepS1Right: "Add water to dissolve Solid 2, then filter to collect insoluble Solid 1 (and dry it).",
+      sepS1Melt: "Melt both solids at 62&deg;C and pour off Solid 2.",
+      sepS2Right: "Evaporate the water from the filtered liquid to recover dry Solid 2.",
+      sepS2Wrong: "Filter the clear salt water again through paper to trap dissolved Solid 2."
+    }
+  ];
+  const rawLab3 = lab3Variants[labVariant % 3];
+  const hydPerm = makePerm("B");
+  const lab3 = {
+    ...rawLab3,
+    hydOrder: hydPerm.order,
+    hydAns: hydPerm.ansLetter
+  };
+
+  return { lab1: { trial, err1d, gas1e, claim1f }, lab2, lab3 };
+}
+
 // =========================================================================
-// 5. STATE MANAGEMENT
+// 5. STATE MANAGEMENT & BACKWARD-COMPATIBLE LOCALSTORAGE MIGRATION
 // =========================================================================
 let state = {
   studentName: "",
   studentSection: "G9 Pre-AP Chemistry",
+  attemptSeed: null,
+  labVariant: 0,
+  attemptNumber: 1,
+  pastLabVariants: [],
   mc: {},       // { Q1: "B", ... }
   frq: {},      // keyed by input ID
   flags: {},    // { Q1: true, Lab1a: true, ... }
   reflection: "",
   elapsedSec: 0,
   submitted: false,
-  lastResult: null
+  lastResult: null,
+  verifyCode: ""
 };
+let ACTIVE_MC = [];
+let ACTIVE_LAB = null;
+
+function generateFreshSeed(excludeSeed) {
+  let s;
+  do { s = Math.floor(Math.random() * 899999) + 100000; } while (s === excludeSeed);
+  return s;
+}
 
 function loadState() {
+  let parsed = null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      state = Object.assign(state, parsed);
+    if (raw) parsed = JSON.parse(raw);
+  } catch (e) {}
+
+  if (parsed) {
+    state = Object.assign(state, parsed);
+  }
+
+  // Backward-compatible migration: protect existing G9/G10 unsubmitted or legacy students
+  if (state.attemptSeed === undefined || state.attemptSeed === null) {
+    const hasWork = Boolean(
+      (state.mc && Object.keys(state.mc).length > 0) ||
+      (state.frq && Object.keys(state.frq).some(k => state.frq[k] !== "" && state.frq[k] !== false && state.frq[k] != null)) ||
+      (state.flags && Object.keys(state.flags).some(k => state.flags[k])) ||
+      state.submitted === true
+    );
+    if (hasWork) {
+      state.attemptSeed = 0;
+      state.labVariant = 0;
+      state.attemptNumber = state.attemptNumber || 1;
+      state.pastLabVariants = [0];
+    } else {
+      state.attemptSeed = generateFreshSeed(0);
+      state.attemptNumber = 1;
+      state.labVariant = state.attemptSeed % 3;
+      state.pastLabVariants = [state.labVariant];
+    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  if (!Array.isArray(state.pastLabVariants) || !state.pastLabVariants.length) {
+    state.pastLabVariants = [state.labVariant || 0];
+  }
+
+  // Support optional ?newAttempt=1 from Review Hub ONLY if already submitted
+  try {
+    const params = new URLSearchParams(window.location.search || "");
+    if (params.get("newAttempt") === "1" && state.submitted === true) {
+      applyNewAttemptState();
     }
   } catch (e) {}
+
+  rebuildActiveExam();
 }
+
+function applyNewAttemptState() {
+  const prevVariant = typeof state.labVariant === "number" ? state.labVariant : 0;
+  let remaining = [0, 1, 2].filter(v => !(state.pastLabVariants || []).includes(v));
+  if (remaining.length === 0) {
+    state.pastLabVariants = [prevVariant];
+    remaining = [0, 1, 2].filter(v => v !== prevVariant);
+  }
+  const nextVariant = remaining[Math.floor(Math.random() * remaining.length)];
+  state.attemptNumber = (state.attemptNumber || 1) + 1;
+  state.labVariant = nextVariant;
+  state.pastLabVariants.push(nextVariant);
+  state.attemptSeed = generateFreshSeed(state.attemptSeed);
+  state.mc = {};
+  state.frq = {};
+  state.flags = {};
+  state.reflection = "";
+  state.elapsedSec = 0;
+  state.submitted = false;
+  state.lastResult = null;
+  state.verifyCode = "";
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function rebuildActiveExam() {
+  ACTIVE_MC = buildMCQuestions(state.attemptSeed, state.labVariant || 0);
+  ACTIVE_LAB = buildLabConfig(state.attemptSeed, state.labVariant || 0);
+}
+
+function startNewAttempt(skipConfirmIfSubmitted) {
+  const items = getLabItems();
+  const hasAny = ACTIVE_MC.some(q => !!state.mc[q.id]) || items.some(it => it.check());
+  if (!skipConfirmIfSubmitted && !state.submitted && hasAny) {
+    if (!confirm("Clear your current unsubmitted answers and generate a brand-new Practice Midterm with different questions?")) return;
+  }
+  applyNewAttemptState();
+  rebuildActiveExam();
+  document.getElementById("reportPanel").classList.remove("show");
+  renderMC();
+  renderFRQ();
+  hydrateInputs();
+  saveState();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast(`Attempt #${state.attemptNumber} ready — new questions loaded!`);
+}
+
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   updateNavigatorAndProgress();
@@ -1721,7 +3298,7 @@ function saveState() {
 // =========================================================================
 function renderMC() {
   const container = document.getElementById("mcContainer");
-  container.innerHTML = MC_QUESTIONS.map(q => {
+  container.innerHTML = ACTIVE_MC.map(q => {
     const chosen = state.mc[q.id] || "";
     const isFlag = !!state.flags[q.id];
     const visualHtml = q.visual ? `<div class="svg-wrap">${q.visual}</div>` : "";
@@ -1750,6 +3327,12 @@ function renderMC() {
 }
 
 function renderFRQ() {
+  const L1 = ACTIVE_LAB.lab1;
+  const t = L1.trial, e1d = L1.err1d, g1e = L1.gas1e, c1f = L1.claim1f;
+  const L2 = ACTIVE_LAB.lab2;
+  const L3 = ACTIVE_LAB.lab3;
+  const letters = ["A", "B", "C", "D"];
+
   const container = document.getElementById("frqContainer");
   container.innerHTML = `
   <!-- ==================== LAB SCENARIO 1 ==================== -->
@@ -1760,7 +3343,7 @@ function renderFRQ() {
         <span class="kc-tag">KC 1.2 &amp; KC 1.3 &bull; 12 pts</span>
       </div>
       <p style="margin:8px 0;">
-        A student heats a <strong>150.0 g</strong> sample of an unknown metal to <strong>91.0&deg;C</strong> in hot water. Next, the student places the hot metal into an insulated foam-cup calorimeter containing <strong>150.0 g</strong> of water at <strong>19.0&deg;C</strong>. The metal and water reach a final temperature of <strong>25.0&deg;C</strong>.
+        A student heats a <strong>${t.mMetal.toFixed(1)} g</strong> sample of an unknown metal to <strong>${t.tMetal.toFixed(1)}&deg;C</strong> in hot water. Next, the student places the hot metal into an insulated foam-cup calorimeter containing <strong>${t.mWater.toFixed(1)} g</strong> of water at <strong>${t.tWaterInit.toFixed(1)}&deg;C</strong>. The metal and water reach a final temperature of <strong>${t.tFinal.toFixed(1)}&deg;C</strong>.
       </p>
       <table class="clean-table">
         <tr><th>Metal</th><th>Aluminum (Al)</th><th>Iron (Fe)</th><th>Brass</th><th>Silver (Ag)</th><th>Gold (Au)</th></tr>
@@ -1773,7 +3356,7 @@ function renderFRQ() {
       <div class="grid-2">
         <div>
           <label class="field-label" for="f_1a_ans">Heat Energy (q<sub>water</sub>) in J</label>
-          <input type="text" id="f_1a_ans" placeholder="e.g., 3762" oninput="setFRQ('f_1a_ans', this.value)" />
+          <input type="text" id="f_1a_ans" placeholder="Enter heat in J (e.g., 2450)" oninput="setFRQ('f_1a_ans', this.value)" />
         </div>
         <div>
           <label class="field-label" for="f_1a_work">Work Shown (optional)</label>
@@ -1788,7 +3371,7 @@ function renderFRQ() {
       <div class="grid-2">
         <div>
           <label class="field-label" for="f_1b_ans">Specific Heat of Metal (c) in J/(g&middot;&deg;C)</label>
-          <input type="text" id="f_1b_ans" placeholder="e.g., 0.38" oninput="setFRQ('f_1b_ans', this.value)" />
+          <input type="text" id="f_1b_ans" placeholder="Enter specific heat (e.g., 0.52)" oninput="setFRQ('f_1b_ans', this.value)" />
         </div>
         <div>
           <label class="field-label" for="f_1b_work">Work Shown (optional)</label>
@@ -1812,7 +3395,7 @@ function renderFRQ() {
     </div>
 
     ${frqHeader("Lab1d", "(d)", "KC1.2", 2)}
-      <p>Suppose the student transferred the hot metal slowly, so it cooled slightly in the air before entering the water (even though the student still recorded 91.0&deg;C as the start temperature). <span class="tv">Explain</span> how this error affects (1) the final water temperature measured, and (2) the calculated specific heat of the metal.</p>
+      <p>${e1d.prompt} <span class="tv">Explain</span> how this error affects (1) the final water temperature measured, and (2) the calculated specific heat of the metal.</p>
       <div class="grid-2">
         <div>
           <label class="field-label" for="f_1d_tfinal">(1) Final water temp is...</label>
@@ -1835,13 +3418,13 @@ function renderFRQ() {
       </div>
       <div style="margin-top:8px;">
         <label class="field-label" for="f_1d_exp">Explain why:</label>
-        <textarea id="f_1d_exp" placeholder="Explain how cooling in air changes q gained by water and your calculated c..." oninput="setFRQ('f_1d_exp', this.value)"></textarea>
+        <textarea id="f_1d_exp" placeholder="Explain how this error changes final temperature, q, and your calculated c..." oninput="setFRQ('f_1d_exp', this.value)"></textarea>
       </div>
       <div class="feedback-box" id="fb-Lab1d"></div>
     </div>
 
     ${frqHeader("Lab1e", "(e)", "KC1.3", 3)}
-      <p>Next, the student traps <strong>45.0 mL</strong> of air inside a sealed, flexible piston at <strong>27&deg;C</strong> and 1.0 atm. The piston is cooled to <strong>&minus;33&deg;C</strong> while pressure stays constant at 1.0 atm.</p>
+      <p>Next, the student traps <strong>${g1e.v1.toFixed(1)} mL</strong> of air inside a sealed, flexible piston at <strong>${g1e.t1C}&deg;C</strong> and 1.0 atm. The piston is ${g1e.mode} to <strong>${g1e.t2C < 0 ? "&minus;" + Math.abs(g1e.t2C) : g1e.t2C}&deg;C</strong> while pressure stays constant at 1.0 atm.</p>
       <div class="grid-2">
         <div>
           <label class="field-label" for="f_1e_vol">(i) Calculate the new volume (in mL):</label>
@@ -1851,27 +3434,33 @@ function renderFRQ() {
           <label class="field-label" for="f_1e_kmt">(ii) Particle-level mechanism:</label>
           <select id="f_1e_kmt" onchange="setFRQ('f_1e_kmt', this.value)">
             <option value="">-- Select best particle reason --</option>
-            <option value="slower_in">Particles move slower and hit inside walls with less force/frequency, so outside air pushes the piston inward.</option>
-            <option value="shrink">Gas particles shrink in size and stick permanently to the piston.</option>
-            <option value="faster">Particles speed up and pull the piston inward.</option>
+            ${g1e.mode === "cooled" ? `
+              <option value="slower_in">Particles move slower and hit inside walls with less force/frequency, so outside air pushes the piston inward.</option>
+              <option value="shrink">Gas particles shrink in size and stick permanently to the piston.</option>
+              <option value="faster_wrong">Particles speed up and pull the piston inward.</option>
+            ` : `
+              <option value="faster_out">Particles move faster and hit inside walls more often with greater force, pushing the piston outward.</option>
+              <option value="shrink">Gas particles grow larger in size when heated.</option>
+              <option value="slower_wrong">Particles slow down and fall to the bottom of the piston.</option>
+            `}
           </select>
         </div>
       </div>
       <div style="margin-top:8px;">
         <label class="field-label" for="f_1e_exp">(ii) Written KMT Explanation:</label>
-        <textarea id="f_1e_exp" placeholder="Describe particle speed, collisions, and why the piston moves inward to keep 1.0 atm..." oninput="setFRQ('f_1e_exp', this.value)"></textarea>
+        <textarea id="f_1e_exp" placeholder="Describe particle speed, collisions, and why the piston moves ${g1e.dirWord} to keep 1.0 atm..." oninput="setFRQ('f_1e_exp', this.value)"></textarea>
       </div>
       <div class="feedback-box" id="fb-Lab1e"></div>
     </div>
 
     ${frqHeader("Lab1f", "(f)", "KC1.2", 2)}
-      <p>A classmate watches liquid water freeze into ice at 0&deg;C and says: <em>"While the water freezes at 0&deg;C, the water particles keep slowing down as heat leaves."</em> <span class="tv">Evaluate</span> your classmate's statement and <span class="tv">Justify</span> your answer using kinetic energy and particle attractions.</p>
+      <p>${c1f.prompt} <span class="tv">Evaluate</span> your classmate's statement and <span class="tv">Justify</span> your answer using kinetic energy and particle attractions.</p>
       <div style="margin-bottom:8px;">
         <label class="field-label" for="f_1f_eval">Evaluation:</label>
         <select id="f_1f_eval" onchange="setFRQ('f_1f_eval', this.value)">
           <option value="">-- Evaluate the statement --</option>
-          <option value="disagree">Incorrect / Disagree &mdash; average particle speed stays constant at 0&deg;C.</option>
-          <option value="agree">Correct / Agree &mdash; particles slow down during freezing.</option>
+          <option value="disagree">${c1f.optDisagree}</option>
+          <option value="agree">${c1f.optAgree}</option>
         </select>
       </div>
       <textarea id="f_1f_exp" placeholder="Justify using temperature, kinetic energy (speed), and intermolecular attractions / potential energy..." oninput="setFRQ('f_1f_exp', this.value)"></textarea>
@@ -1890,11 +3479,9 @@ function renderFRQ() {
     </div>
 
     ${frqHeader("Lab2a", "(a)", "KC2.2", 3)}
-      <p><span class="tv">Use</span> the valence electrons of each atom to <span class="tv">Select</span> the complete, valid <strong>Lewis structure</strong> for <strong>CS<sub>2</sub></strong> (C is center), <strong>NF<sub>3</sub></strong>, and <strong>OF<sub>2</sub></strong>.</p>
+      <p><span class="tv">Use</span> the valence electrons of each atom to <span class="tv">Select</span> the complete, valid <strong>Lewis structure</strong> for ${L2.mols.map(m => m.promptHint).join(", ")}.</p>
       <div class="draw-grid-3">
-        ${buildLewisPicker("f_2a_cs2", "CS<sub>2</sub> (16 valence e<sup>&minus;</sup>)", ["A","B","C","D"], lewisCS2Opt)}
-        ${buildLewisPicker("f_2a_nf3", "NF<sub>3</sub> (26 valence e<sup>&minus;</sup>)", ["A","B","C","D"], lewisNF3Opt)}
-        ${buildLewisPicker("f_2a_of2", "OF<sub>2</sub> (20 valence e<sup>&minus;</sup>)", ["A","B","C","D"], lewisOF2Opt)}
+        ${L2.mols.map(m => buildLewisPicker(m.fKey, m.title, m.optOrder, m.svgFn)).join("")}
       </div>
       <div class="feedback-box" id="fb-Lab2a"></div>
     </div>
@@ -1903,41 +3490,36 @@ function renderFRQ() {
       <p><span class="tv">State</span> the 3D molecular shape (VSEPR) and <span class="tv">Identify</span> whether each molecule is <strong>polar</strong> or <strong>nonpolar</strong>.</p>
       <table class="clean-table">
         <tr><th>Molecule</th><th>Molecular Shape (VSEPR)</th><th>Polar or Nonpolar Molecule?</th></tr>
-        ${["cs2|CS<sub>2</sub>", "nf3|NF<sub>3</sub>", "of2|OF<sub>2</sub>"].map(item => {
-          const [key, label] = item.split("|");
-          return `<tr>
-            <td><strong>${label}</strong></td>
-            <td>
-              <select id="f_2b_${key}_shape" onchange="setFRQ('f_2b_${key}_shape', this.value)">
-                <option value="">-- Select Shape --</option>
-                <option value="Linear">Linear</option>
-                <option value="Bent">Bent</option>
-                <option value="Trigonal planar">Trigonal planar</option>
-                <option value="Trigonal pyramidal">Trigonal pyramidal</option>
-                <option value="Tetrahedral">Tetrahedral</option>
-              </select>
-            </td>
-            <td>
-              <select id="f_2b_${key}_pol" onchange="setFRQ('f_2b_${key}_pol', this.value)">
-                <option value="">-- Select --</option>
-                <option value="Polar">Polar</option>
-                <option value="Nonpolar">Nonpolar</option>
-              </select>
-            </td>
-          </tr>`;
-        }).join("")}
+        ${L2.mols.map(m => `<tr>
+          <td><strong>${m.formulaHtml}</strong></td>
+          <td>
+            <select id="f_2b_${m.key}_shape" onchange="setFRQ('f_2b_${m.key}_shape', this.value)">
+              <option value="">-- Select Shape --</option>
+              <option value="Linear">Linear</option>
+              <option value="Bent">Bent</option>
+              <option value="Trigonal planar">Trigonal planar</option>
+              <option value="Trigonal pyramidal">Trigonal pyramidal</option>
+              <option value="Tetrahedral">Tetrahedral</option>
+            </select>
+          </td>
+          <td>
+            <select id="f_2b_${m.key}_pol" onchange="setFRQ('f_2b_${m.key}_pol', this.value)">
+              <option value="">-- Select --</option>
+              <option value="Polar">Polar</option>
+              <option value="Nonpolar">Nonpolar</option>
+            </select>
+          </td>
+        </tr>`).join("")}
       </table>
       <div class="feedback-box" id="fb-Lab2b"></div>
     </div>
 
     ${frqHeader("Lab2c", "(c)", "KC2.2", 2)}
-      <p><span class="tv">Explain</span> why <strong>NF<sub>3</sub></strong> is a polar molecule while <strong>CS<sub>2</sub></strong> is a nonpolar molecule, even though both contain polar covalent bonds.</p>
+      <p>${L2.part2c.prompt}</p>
       <div style="margin-bottom:8px;">
         <select id="f_2c_core" onchange="setFRQ('f_2c_core', this.value)">
           <option value="">-- Select key symmetry reason --</option>
-          <option value="sym_cancel">CS2 is symmetrical (linear) so bond dipoles cancel; NF3 has a lone pair (asymmetrical trigonal pyramidal) so dipoles do not cancel.</option>
-          <option value="cs2_ionic">CS2 is ionic and NF3 is nonpolar.</option>
-          <option value="nf3_sym">NF3 is symmetrical while CS2 has a lone pair on carbon.</option>
+          ${L2.part2cOpts.map(o => `<option value="${o.v}">${o.t}</option>`).join("")}
         </select>
       </div>
       <textarea id="f_2c_exp" placeholder="Explain in your own words using 3D shape, lone pairs, and dipole cancellation..." oninput="setFRQ('f_2c_exp', this.value)"></textarea>
@@ -1947,30 +3529,30 @@ function renderFRQ() {
     ${frqHeader("Lab2d", "(d)", "KC2.2", 3)}
       <div class="two-col" style="align-items:start;">
         <div>
-          <p>Look at the structures and molar masses for <strong>propane</strong> and <strong>ethanol</strong>.</p>
+          <p>${L2.part2d.promptIntro}</p>
           <p style="margin:6px 0;"><strong>(i)</strong> <span class="tv">Identify</span> <strong>all</strong> intermolecular forces (IMFs) present between molecules of each liquid (check all that apply):</p>
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; margin-bottom:8px;">
-            <strong>Propane:</strong>
-            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_prop_ldf" onchange="setFRQBool('f_2d_prop_ldf', this.checked)" /> LDF</label>
-            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_prop_dd" onchange="setFRQBool('f_2d_prop_dd', this.checked)" /> Dipole-Dipole</label>
-            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_prop_hb" onchange="setFRQBool('f_2d_prop_hb', this.checked)" /> Hydrogen Bonding</label>
+            <strong>${L2.part2d.leftName}:</strong>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_${L2.part2d.leftKey}_ldf" onchange="setFRQBool('f_2d_${L2.part2d.leftKey}_ldf', this.checked)" /> LDF</label>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_${L2.part2d.leftKey}_dd" onchange="setFRQBool('f_2d_${L2.part2d.leftKey}_dd', this.checked)" /> Dipole-Dipole</label>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_${L2.part2d.leftKey}_hb" onchange="setFRQBool('f_2d_${L2.part2d.leftKey}_hb', this.checked)" /> Hydrogen Bonding</label>
           </div>
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px;">
-            <strong>Ethanol:</strong>
-            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_eth_ldf" onchange="setFRQBool('f_2d_eth_ldf', this.checked)" /> LDF</label>
-            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_eth_dd" onchange="setFRQBool('f_2d_eth_dd', this.checked)" /> Dipole-Dipole</label>
-            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_eth_hb" onchange="setFRQBool('f_2d_eth_hb', this.checked)" /> Hydrogen Bonding</label>
+            <strong>${L2.part2d.rightName}:</strong>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_${L2.part2d.rightKey}_ldf" onchange="setFRQBool('f_2d_${L2.part2d.rightKey}_ldf', this.checked)" /> LDF</label>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_${L2.part2d.rightKey}_dd" onchange="setFRQBool('f_2d_${L2.part2d.rightKey}_dd', this.checked)" /> Dipole-Dipole</label>
+            <label style="margin-left:10px;"><input type="checkbox" id="f_2d_${L2.part2d.rightKey}_hb" onchange="setFRQBool('f_2d_${L2.part2d.rightKey}_hb', this.checked)" /> Hydrogen Bonding</label>
           </div>
         </div>
-        <div>${SVG_PROPANE_ETHANOL_TBL}</div>
+        <div>${L2.part2d.tableHtml}</div>
       </div>
       <div style="margin-top:10px;">
         <p style="margin:0 0 6px 0;"><strong>(ii)</strong> <span class="tv">Make a claim</span> about which liquid has the <strong>higher boiling point</strong> and <span class="tv">Justify</span> using IMF strength.</p>
         <select id="f_2d_claim" style="margin-bottom:8px;" onchange="setFRQ('f_2d_claim', this.value)">
           <option value="">-- Make a claim --</option>
-          <option value="Ethanol">Ethanol has the higher boiling point.</option>
-          <option value="Propane">Propane has the higher boiling point.</option>
-          <option value="Same">Both have the same boiling point because molar masses are ~45 g/mol.</option>
+          <option value="${L2.part2d.rightName}">${L2.part2d.claimRightText}</option>
+          <option value="${L2.part2d.leftName}">${L2.part2d.claimWrongText}</option>
+          <option value="Same">${L2.part2d.claimSameText}</option>
         </select>
         <textarea id="f_2d_exp" placeholder="Justify comparing IMF strength and the heat energy required to separate molecules..." oninput="setFRQ('f_2d_exp', this.value)"></textarea>
       </div>
@@ -1979,32 +3561,27 @@ function renderFRQ() {
 
     ${frqHeader("Lab2e", "(e)", "KC2.2", 3)}
       <div class="two-col" style="grid-template-columns:1.5fr 0.7fr;">
-        <div>
-          <p>Water and hexane (C<sub>6</sub>H<sub>14</sub>) are placed in a test tube and form two separate layers. Solid naphthalene (<strong>C<sub>10</sub>H<sub>8</sub></strong>, made only of carbon and hydrogen) is added and shaken. <span class="tv">Make a claim</span> about which layer dissolves more naphthalene and <span class="tv">Justify</span> using particle interactions.</p>
-        </div>
-        <div class="svg-wrap">${SVG_TEST_TUBE}</div>
+        <div><p>${L2.part2e.prompt}</p></div>
+        <div class="svg-wrap">${L2.part2e.svg}</div>
       </div>
       <div class="grid-2" style="margin-top:6px;">
         <div>
-          <label class="field-label" for="f_2e_layer">Claim (Layer that dissolves C<sub>10</sub>H<sub>8</sub>):</label>
+          <label class="field-label" for="f_2e_layer">Claim (Layer that dissolves ${L2.part2e.soluteLabel}):</label>
           <select id="f_2e_layer" onchange="setFRQ('f_2e_layer', this.value)">
             <option value="">-- Select layer --</option>
-            <option value="Hexane">Hexane (top layer)</option>
-            <option value="Water">Water (bottom layer)</option>
+            ${L2.part2eLayerOpts.map(o => `<option value="${o.v}">${o.t}</option>`).join("")}
           </select>
         </div>
         <div>
           <label class="field-label" for="f_2e_why">Key particle interaction:</label>
           <select id="f_2e_why" onchange="setFRQ('f_2e_why', this.value)">
             <option value="">-- Select reason --</option>
-            <option value="like_ldf">Water strongly H-bonds to itself and excludes nonpolar C10H8; hexane and C10H8 mix via similar LDFs.</option>
-            <option value="water_ion">Water breaks C10H8 into positive and negative ions.</option>
-            <option value="hexane_hb">Hexane forms hydrogen bonds with C10H8.</option>
+            ${L2.part2eWhyOpts.map(o => `<option value="${o.v}">${o.t}</option>`).join("")}
           </select>
         </div>
       </div>
       <div style="margin-top:8px;">
-        <textarea id="f_2e_exp" placeholder="Justify in your own words using intermolecular attractions between water, hexane, and naphthalene..." oninput="setFRQ('f_2e_exp', this.value)"></textarea>
+        <textarea id="f_2e_exp" placeholder="Justify in your own words using intermolecular attractions between both solvents and the added solid..." oninput="setFRQ('f_2e_exp', this.value)"></textarea>
       </div>
       <div class="feedback-box" id="fb-Lab2e"></div>
     </div>
@@ -2017,20 +3594,17 @@ function renderFRQ() {
         <h3 style="margin:0;">Lab Scenario 3: Mystery Solids &amp; Ionic Lattice Strength (Unit 2)</h3>
         <span class="kc-tag">KC 2.3 &amp; KC 2.1 &bull; 14 pts</span>
       </div>
-      <p style="margin:8px 0;">A student tests four unknown solids (<strong>A, B, C, and D</strong>) in the lab and records their properties:</p>
+      <p style="margin:8px 0;">A student tests four unknown solids (<strong>${L3.solidLabels.join(", ")}</strong>) in the lab and records their properties:</p>
       <table class="clean-table">
         <tr><th>Solid</th><th>Melting Point (&deg;C)</th><th>Dissolves in Water?</th><th>Conducts as Solid?</th><th>Conducts in Water?</th><th>Malleable?</th></tr>
-        <tr><td><strong>A</strong></td><td>962&deg;C</td><td>No</td><td>Yes</td><td>N/A</td><td>Yes</td></tr>
-        <tr><td><strong>B</strong></td><td>146&deg;C</td><td>Yes</td><td>No</td><td>No</td><td>No (brittle)</td></tr>
-        <tr><td><strong>C</strong></td><td>770&deg;C</td><td>Yes</td><td>No</td><td>Yes</td><td>No (brittle)</td></tr>
-        <tr><td><strong>D</strong></td><td>55&deg;C</td><td>No</td><td>No</td><td>N/A</td><td>No (brittle)</td></tr>
+        ${L3.rows.map(r => `<tr><td><strong>${r.id}</strong></td><td>${r.mp}</td><td>${r.dis}</td><td>${r.condS}</td><td>${r.condAq}</td><td>${r.mal}</td></tr>`).join("")}
       </table>
     </div>
 
     ${frqHeader("Lab3a", "(a)", "KC2.3", 4)}
       <p><span class="tv">Identify</span> the bonding type for each mystery solid:</p>
       <div class="grid-2">
-        ${["A","B","C","D"].map(s => `
+        ${L3.solidLabels.map(s => `
           <div>
             <label class="field-label" for="f_3a_${s}">Solid ${s}</label>
             <select id="f_3a_${s}" onchange="setFRQ('f_3a_${s}', this.value)">
@@ -2047,28 +3621,28 @@ function renderFRQ() {
     </div>
 
     ${frqHeader("Lab3b", "(b)", "KC2.3", 3)}
-      <p><span class="tv">Justify</span> your identification for <strong>Solid C</strong> using two pieces of data from the table. Then <span class="tv">Explain</span> at the particle level why Solid C conducts electricity in water, but not as a solid.</p>
+      <p><span class="tv">Justify</span> your identification for <strong>${L3.ionicSolid}</strong> using two pieces of data from the table. Then <span class="tv">Explain</span> at the particle level why ${L3.ionicSolid} conducts electricity in water, but not as a solid.</p>
       <div style="margin-bottom:8px;">
         <select id="f_3b_core" onchange="setFRQ('f_3b_core', this.value)">
           <option value="">-- Select conductivity explanation --</option>
           <option value="ions_move">As a solid, ions are locked in a rigid crystal lattice; in water, ions separate and move freely to carry electric charge.</option>
-          <option value="electrons">Solid C releases free delocalized electrons only when mixed with water.</option>
+          <option value="electrons">${L3.ionicSolid} releases free delocalized electrons only when mixed with water.</option>
           <option value="molecules">Neutral molecules dissolve in water and conduct charge.</option>
         </select>
       </div>
-      <textarea id="f_3b_exp" placeholder="Cite 2 table properties of Solid C and explain solid vs. dissolved conductivity at the particle level..." oninput="setFRQ('f_3b_exp', this.value)"></textarea>
+      <textarea id="f_3b_exp" placeholder="Cite 2 table properties of ${L3.ionicSolid} and explain solid vs. dissolved conductivity at the particle level..." oninput="setFRQ('f_3b_exp', this.value)"></textarea>
       <div class="feedback-box" id="fb-Lab3b"></div>
     </div>
 
     ${frqHeader("Lab3c", "(c)", "KC2.3", 2)}
-      <p><span class="tv">Select</span> the particle model that best shows how <strong>Solid C</strong> looks when dissolved in water (water = <svg width="26" height="12" viewBox="0 0 26 12" style="vertical-align:middle;"><circle cx="13" cy="6" r="4" fill="#334155"/><circle cx="8" cy="9" r="2.2" fill="#fff" stroke="#0f172a"/><circle cx="18" cy="9" r="2.2" fill="#fff" stroke="#0f172a"/></svg>). Pay close attention to particle charges (if any) and how water orients around each particle.</p>
+      <p><span class="tv">Select</span> the particle model that best shows how <strong>${L3.ionicSolid}</strong> looks when dissolved in water (water = <svg width="26" height="12" viewBox="0 0 26 12" style="vertical-align:middle;"><circle cx="13" cy="6" r="4" fill="#334155"/><circle cx="8" cy="9" r="2.2" fill="#fff" stroke="#0f172a"/><circle cx="18" cy="9" r="2.2" fill="#fff" stroke="#0f172a"/></svg>). Pay close attention to particle charges (if any) and how water orients around each particle.</p>
       <div class="hyd-grid">
-        ${["A","B","C","D"].map(k => `
-          <label class="lewis-opt" id="lbl-hyd-${k}" style="flex-direction:column; align-items:flex-start;">
+        ${letters.map((lbl, idx) => `
+          <label class="lewis-opt" id="lbl-hyd-${lbl}" style="flex-direction:column; align-items:flex-start;">
             <div style="display:flex; align-items:center; gap:6px; font-weight:700;">
-              <input type="radio" name="f_3c_hyd" value="${k}" onchange="setFRQ('f_3c_hyd', '${k}')" /> Model ${k}
+              <input type="radio" name="f_3c_hyd" value="${lbl}" onchange="setFRQ('f_3c_hyd', '${lbl}')" /> Model ${lbl}
             </div>
-            <div style="width:100%; text-align:center;">${SVG_HYDRATION_OPTS[k]}</div>
+            <div style="width:100%; text-align:center;">${SVG_HYDRATION_OPTS[L3.hydOrder[idx]]}</div>
           </label>
         `).join("")}
       </div>
@@ -2079,26 +3653,24 @@ function renderFRQ() {
       <p>Look at the three ionic compounds in the table below:</p>
       <table class="clean-table" style="max-width:440px; margin:8px auto;">
         <tr><th>Compound</th><th>Charges</th><th>Melting Point</th></tr>
-        <tr><td><strong>KBr</strong></td><td>+1 / &minus;1</td><td>734&deg;C</td></tr>
-        <tr><td><strong>KF</strong></td><td>+1 / &minus;1</td><td>858&deg;C</td></tr>
-        <tr><td><strong>CaO</strong></td><td>+2 / &minus;2</td><td>2572&deg;C</td></tr>
+        ${L3.coulomb.rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
       </table>
       <div class="grid-2" style="margin-top:8px;">
         <div>
-          <label class="field-label" for="f_3d_i">(i) Apply Coulomb's Law: why is CaO &gt; KBr?</label>
+          <label class="field-label" for="f_3d_i">(i) Apply Coulomb's Law: ${L3.coulomb.q1}</label>
           <select id="f_3d_i" style="margin-bottom:6px;" onchange="setFRQ('f_3d_i', this.value)">
             <option value="">-- Key factor --</option>
-            <option value="charge">CaO has larger ion charges (+2/&minus;2 vs +1/&minus;1), creating stronger electrostatic attraction.</option>
-            <option value="radius">Ca2+ and O2&minus; are much larger ions so distance r is bigger.</option>
+            <option value="charge">${L3.coulomb.q1Right}</option>
+            <option value="radius">${L3.coulomb.q1Wrong}</option>
           </select>
           <textarea id="f_3d_i_exp" placeholder="Explain using Coulomb's Law (q1, q2, and attraction force)..." oninput="setFRQ('f_3d_i_exp', this.value)"></textarea>
         </div>
         <div>
-          <label class="field-label" for="f_3d_ii">(ii) Apply Coulomb's Law: why is KF &gt; KBr?</label>
+          <label class="field-label" for="f_3d_ii">(ii) Apply Coulomb's Law: ${L3.coulomb.q2}</label>
           <select id="f_3d_ii" style="margin-bottom:6px;" onchange="setFRQ('f_3d_ii', this.value)">
             <option value="">-- Key factor --</option>
-            <option value="radius">F&minus; is smaller than Br&minus;, so the distance (r) between ions is shorter and attraction is stronger.</option>
-            <option value="charge">KF has larger ion charges than KBr.</option>
+            <option value="radius">${L3.coulomb.q2Right}</option>
+            <option value="charge">${L3.coulomb.q2Wrong}</option>
           </select>
           <textarea id="f_3d_ii_exp" placeholder="Explain using Periodic Table ion size, distance (r), and attraction..." oninput="setFRQ('f_3d_ii_exp', this.value)"></textarea>
         </div>
@@ -2107,14 +3679,14 @@ function renderFRQ() {
     </div>
 
     ${frqHeader("Lab3e", "(e)", "KC2.1", 2)}
-      <p>A student accidentally mixes <strong>Solid C</strong> and <strong>Solid D</strong> in one beaker. <span class="tv">Suggest</span> a two-step physical lab procedure to separate them back into two pure, dry solids.</p>
+      <p>A student accidentally mixes <strong>${L3.ionicSolid}</strong> and <strong>${L3.insolSolid}</strong> in one beaker. <span class="tv">Suggest</span> a two-step physical lab procedure to separate them back into two pure, dry solids.</p>
       <div class="grid-2" style="margin-bottom:8px;">
         <div>
           <label class="field-label" for="f_3e_s1">Step 1:</label>
           <select id="f_3e_s1" onchange="setFRQ('f_3e_s1', this.value)">
             <option value="">-- Select Step 1 --</option>
-            <option value="dissolve_filter">Add water to dissolve Solid C, then filter to collect insoluble Solid D (and dry it).</option>
-            <option value="heat_melt">Melt both solids at 55&deg;C and pour off Solid C.</option>
+            <option value="dissolve_filter">${L3.sepS1Right}</option>
+            <option value="heat_melt">${L3.sepS1Melt}</option>
             <option value="evap_first">Evaporate water before adding any solvent.</option>
           </select>
         </div>
@@ -2122,8 +3694,8 @@ function renderFRQ() {
           <label class="field-label" for="f_3e_s2">Step 2:</label>
           <select id="f_3e_s2" onchange="setFRQ('f_3e_s2', this.value)">
             <option value="">-- Select Step 2 --</option>
-            <option value="evaporate">Evaporate the water from the filtered liquid to recover dry Solid C.</option>
-            <option value="filter_again">Filter the clear salt water again through paper to trap dissolved Solid C.</option>
+            <option value="evaporate">${L3.sepS2Right}</option>
+            <option value="filter_again">${L3.sepS2Wrong}</option>
           </select>
         </div>
       </div>
@@ -2146,14 +3718,15 @@ function frqHeader(flagId, partLabel, kc, pts) {
     </div>`;
 }
 
-function buildLewisPicker(fieldKey, title, keys, svgFn) {
+function buildLewisPicker(fieldKey, title, origKeysOrder, svgFn) {
+  const letters = ["A", "B", "C", "D"];
   return `<div class="lewis-card-group">
     <div style="font-weight:700; text-align:center; margin-bottom:4px;">${title}</div>
-    ${keys.map(k => `
-      <label class="lewis-opt" id="lbl-${fieldKey}-${k}">
-        <input type="radio" name="${fieldKey}" value="${k}" onchange="setFRQ('${fieldKey}', '${k}')" />
-        <span style="font-weight:700;">${k})</span>
-        ${svgFn(k)}
+    ${letters.map((dispLetter, idx) => `
+      <label class="lewis-opt" id="lbl-${fieldKey}-${dispLetter}">
+        <input type="radio" name="${fieldKey}" value="${dispLetter}" onchange="setFRQ('${fieldKey}', '${dispLetter}')" />
+        <span style="font-weight:700;">${dispLetter})</span>
+        ${svgFn(origKeysOrder[idx])}
       </label>
     `).join("")}
   </div>`;
@@ -2231,32 +3804,40 @@ function hydrateInputs() {
 }
 
 // =========================================================================
-// 8. NAVIGATOR & PROGRESS TRACKING (35 CHECKPOINTS: 20 MC + 15 FRQ PARTS)
+// 8. NAVIGATOR & PROGRESS TRACKING (36 CHECKPOINTS: 20 MC + 16 FRQ PARTS)
 // =========================================================================
-const LAB_ITEMS = [
-  { id: "Lab1a", label: "Lab 1(a) Water Heat", check: () => nonEmpty("f_1a_ans") },
-  { id: "Lab1b", label: "Lab 1(b) Metal c", check: () => nonEmpty("f_1b_ans") },
-  { id: "Lab1c", label: "Lab 1(c) Metal ID", check: () => nonEmpty("f_1c_ans") },
-  { id: "Lab1d", label: "Lab 1(d) Error Analysis", check: () => nonEmpty("f_1d_tfinal") && nonEmpty("f_1d_c") },
-  { id: "Lab1e", label: "Lab 1(e) Gas Piston", check: () => nonEmpty("f_1e_vol") && nonEmpty("f_1e_kmt") },
-  { id: "Lab1f", label: "Lab 1(f) Freezing Eval", check: () => nonEmpty("f_1f_eval") },
-  { id: "Lab2a", label: "Lab 2(a) Lewis Structs", check: () => nonEmpty("f_2a_cs2") && nonEmpty("f_2a_nf3") && nonEmpty("f_2a_of2") },
-  { id: "Lab2b", label: "Lab 2(b) VSEPR & Pol.", check: () => nonEmpty("f_2b_cs2_shape") && nonEmpty("f_2b_nf3_shape") && nonEmpty("f_2b_of2_shape") },
-  { id: "Lab2c", label: "Lab 2(c) Polarity Exp.", check: () => nonEmpty("f_2c_core") },
-  { id: "Lab2d", label: "Lab 2(d) IMFs & BP", check: () => nonEmpty("f_2d_claim") },
-  { id: "Lab2e", label: "Lab 2(e) Solubility", check: () => nonEmpty("f_2e_layer") && nonEmpty("f_2e_why") },
-  { id: "Lab3a", label: "Lab 3(a) Bond Types", check: () => nonEmpty("f_3a_A") && nonEmpty("f_3a_B") && nonEmpty("f_3a_C") && nonEmpty("f_3a_D") },
-  { id: "Lab3b", label: "Lab 3(b) Conductivity", check: () => nonEmpty("f_3b_core") },
-  { id: "Lab3c", label: "Lab 3(c) Hydration Model", check: () => nonEmpty("f_3c_hyd") },
-  { id: "Lab3d", label: "Lab 3(d) Coulomb's Law", check: () => nonEmpty("f_3d_i") && nonEmpty("f_3d_ii") },
-  { id: "Lab3e", label: "Lab 3(e) Separation", check: () => nonEmpty("f_3e_s1") && nonEmpty("f_3e_s2") }
-];
-
 function nonEmpty(k) { return !!(state.frq[k] && String(state.frq[k]).trim() !== ""); }
 
+function getLabItems() {
+  const m2 = ACTIVE_LAB.lab2.mols;
+  const s3 = ACTIVE_LAB.lab3.solidLabels;
+  return [
+    { id: "Lab1a", label: "Lab 1(a) Water Heat", check: () => nonEmpty("f_1a_ans") },
+    { id: "Lab1b", label: "Lab 1(b) Metal c", check: () => nonEmpty("f_1b_ans") },
+    { id: "Lab1c", label: "Lab 1(c) Metal ID", check: () => nonEmpty("f_1c_ans") },
+    { id: "Lab1d", label: "Lab 1(d) Error Analysis", check: () => nonEmpty("f_1d_tfinal") && nonEmpty("f_1d_c") },
+    { id: "Lab1e", label: "Lab 1(e) Gas Piston", check: () => nonEmpty("f_1e_vol") && nonEmpty("f_1e_kmt") },
+    { id: "Lab1f", label: "Lab 1(f) Phase Eval", check: () => nonEmpty("f_1f_eval") },
+    { id: "Lab2a", label: "Lab 2(a) Lewis Structs", check: () => m2.every(m => nonEmpty(m.fKey)) },
+    { id: "Lab2b", label: "Lab 2(b) VSEPR & Pol.", check: () => m2.every(m => nonEmpty(`f_2b_${m.key}_shape`) && nonEmpty(`f_2b_${m.key}_pol`)) },
+    { id: "Lab2c", label: "Lab 2(c) Polarity Exp.", check: () => nonEmpty("f_2c_core") },
+    { id: "Lab2d", label: "Lab 2(d) IMFs & BP", check: () => nonEmpty("f_2d_claim") },
+    { id: "Lab2e", label: "Lab 2(e) Solubility", check: () => nonEmpty("f_2e_layer") && nonEmpty("f_2e_why") },
+    { id: "Lab3a", label: "Lab 3(a) Bond Types", check: () => s3.every(s => nonEmpty(`f_3a_${s}`)) },
+    { id: "Lab3b", label: "Lab 3(b) Conductivity", check: () => nonEmpty("f_3b_core") },
+    { id: "Lab3c", label: "Lab 3(c) Hydration Model", check: () => nonEmpty("f_3c_hyd") },
+    { id: "Lab3d", label: "Lab 3(d) Coulomb's Law", check: () => nonEmpty("f_3d_i") && nonEmpty("f_3d_ii") },
+    { id: "Lab3e", label: "Lab 3(e) Separation", check: () => nonEmpty("f_3e_s1") && nonEmpty("f_3e_s2") }
+  ];
+}
+
 function updateNavigatorAndProgress() {
+  const LAB_ITEMS = getLabItems();
+  const attemptEl = document.getElementById("attemptPill");
+  if (attemptEl) attemptEl.textContent = `Attempt #${state.attemptNumber || 1}`;
+
   const mcGrid = document.getElementById("mcNavGrid");
-  mcGrid.innerHTML = MC_QUESTIONS.map(q => {
+  mcGrid.innerHTML = ACTIVE_MC.map(q => {
     const ans = !!state.mc[q.id];
     const flg = !!state.flags[q.id];
     let cls = ans ? "answered" : "";
@@ -2277,9 +3858,9 @@ function updateNavigatorAndProgress() {
     </button>`;
   }).join("");
 
-  const mcDone = MC_QUESTIONS.filter(q => !!state.mc[q.id]).length;
+  const mcDone = ACTIVE_MC.filter(q => !!state.mc[q.id]).length;
   const frqDone = LAB_ITEMS.filter(it => it.check()).length;
-  const totalItems = MC_QUESTIONS.length + LAB_ITEMS.length; // 36
+  const totalItems = ACTIVE_MC.length + LAB_ITEMS.length;
   document.getElementById("progressPill").textContent = `${mcDone + frqDone} / ${totalItems} Answered`;
 }
 
@@ -2289,7 +3870,7 @@ function scrollToEl(id) {
 }
 
 // =========================================================================
-// 9. GRADING ENGINE (UNIT-AGNOSTIC NUMBERS + ELL-FRIENDLY KEYWORD RUBRICS)
+// 9. GRADING ENGINE (DYNAMIC PER-ATTEMPT + UNIT-AGNOSTIC NUMBERS)
 // =========================================================================
 function parseNum(str) {
   if (!str) return NaN;
@@ -2306,9 +3887,14 @@ function scoreAll() {
   const kcScore = {};
   Object.keys(KEY_CONCEPTS).forEach(k => kcScore[k] = { earned: 0, max: KEY_CONCEPTS[k].maxPts });
 
+  const L1 = ACTIVE_LAB.lab1;
+  const t = L1.trial, e1d = L1.err1d, g1e = L1.gas1e, c1f = L1.claim1f;
+  const L2 = ACTIVE_LAB.lab2;
+  const L3 = ACTIVE_LAB.lab3;
+
   // Part 1: MC
   let mcEarned = 0;
-  MC_QUESTIONS.forEach(q => {
+  ACTIVE_MC.forEach(q => {
     const userAns = state.mc[q.id] || "";
     const earned = userAns === q.ans ? q.pts : 0;
     mcEarned += earned;
@@ -2317,117 +3903,124 @@ function scoreAll() {
   });
 
   // Part 2: FRQ
-  // Lab 1a (2 pts): q_water = 3762 J (or 3.76 kJ)
+  // Lab 1a (2 pts)
   const v1a = parseNum(state.frq.f_1a_ans);
   const raw1a = String(state.frq.f_1a_ans || "").toLowerCase();
   let p1a = 0;
   if (!isNaN(v1a)) {
-    if (Math.abs(v1a - 3762) <= 75) p1a = 2;
-    else if (raw1a.includes("kj") && Math.abs(v1a - 3.762) <= 0.1) p1a = 2;
-    else if (Math.abs(v1a - 3762) <= 250) p1a = 1;
+    if (Math.abs(v1a - t.qWater) <= 75) p1a = 2;
+    else if (raw1a.includes("kj") && Math.abs(v1a - t.qWater / 1000) <= 0.1) p1a = 2;
+    else if (Math.abs(v1a - t.qWater) <= 250) p1a = 1;
   }
-  addItem("Lab1a", "Lab 1(a) Water Heat", "KC1.2", p1a, 2, "q = m&middot;c&middot;&Delta;T = 150.0 &times; 4.18 &times; (25.0 &minus; 19.0) = 3762 J.");
+  addItem("Lab1a", "Lab 1(a) Water Heat", "KC1.2", p1a, 2,
+    `q = m&middot;c&middot;&Delta;T = ${t.mWater.toFixed(1)} &times; 4.18 &times; (${t.tFinal.toFixed(1)} &minus; ${t.tWaterInit.toFixed(1)}) = ${t.qWater} J.`);
 
-  // Lab 1b (2 pts): c_metal = 0.38
+  // Lab 1b (2 pts)
   const v1b = parseNum(state.frq.f_1b_ans);
   let p1b = 0;
   if (!isNaN(v1b)) {
-    if (Math.abs(v1b - 0.38) <= 0.025) p1b = 2;
-    else if (Math.abs(v1b - 0.38) <= 0.07) p1b = 1;
+    if (Math.abs(v1b - t.cMetal) <= 0.025) p1b = 2;
+    else if (Math.abs(v1b - t.cMetal) <= 0.07) p1b = 1;
   }
-  addItem("Lab1b", "Lab 1(b) Metal Specific Heat", "KC1.2", p1b, 2, "q_metal = 3762 J; &Delta;T_metal = 91.0 &minus; 25.0 = 66.0&deg;C; c = 3762 / (150.0 &times; 66.0) = 0.38 J/(g&middot;&deg;C).");
+  addItem("Lab1b", "Lab 1(b) Metal Specific Heat", "KC1.2", p1b, 2,
+    `q_metal = ${t.qWater} J; &Delta;T_metal = ${t.tMetal.toFixed(1)} &minus; ${t.tFinal.toFixed(1)} = ${t.dTMetal.toFixed(1)}&deg;C; c = ${t.qWater} / (${t.mMetal.toFixed(1)} &times; ${t.dTMetal.toFixed(1)}) = ${t.cMetal.toFixed(2)} J/(g&middot;&deg;C).`);
 
-  // Lab 1c (1 pt): Brass (plus follow-through credit if matches their 1b)
+  // Lab 1c (1 pt)
   const v1c = state.frq.f_1c_ans || "";
-  let p1c = v1c === "Brass" ? 1 : 0;
-  addItem("Lab1c", "Lab 1(c) Unknown Metal ID", "KC1.2", p1c, 1, "c = 0.38 J/(g&middot;&deg;C) matches Brass.");
+  const p1c = v1c === t.metal ? 1 : 0;
+  addItem("Lab1c", "Lab 1(c) Unknown Metal ID", "KC1.2", p1c, 1, `c = ${t.cMetal.toFixed(2)} J/(g&middot;&deg;C) matches ${t.metal}.`);
 
-  // Lab 1d (2 pts): tfinal=lower (0.5), c=low (0.5), exp (1.0)
-  let p1d = (state.frq.f_1d_tfinal === "lower" ? 0.5 : 0) + (state.frq.f_1d_c === "low" ? 0.5 : 0);
+  // Lab 1d (2 pts)
+  let p1d = (state.frq.f_1d_tfinal === e1d.tfinalAns ? 0.5 : 0) + (state.frq.f_1d_c === e1d.cAns ? 0.5 : 0);
   const exp1d = state.frq.f_1d_exp || "";
-  if (hasAny(exp1d, ["heat", "energy", "warm", "cool"]) && hasAny(exp1d, ["less", "lower", "small", "lost", "escape"])) p1d += 1;
+  if (hasAny(exp1d, ["heat", "energy", "warm", "cool", "water", "mass", "drop"]) && hasAny(exp1d, ["less", "lower", "small", "lost", "escape", "more", "high", "large", "dt"])) p1d += 1;
   else if (exp1d.trim().length > 15) p1d += 0.5;
-  addItem("Lab1d", "Lab 1(d) Calorimetry Error", "KC1.2", p1d, 2, "(1) Final water temp is lower because the metal lost heat to the air before entering the water. (2) Smaller water &Delta;T gives smaller q, so calculated c is too low.");
+  addItem("Lab1d", "Lab 1(d) Calorimetry Error", "KC1.2", p1d, 2, e1d.explain);
 
-  // Lab 1e (3 pts): V2 = 36.0 mL (1.5), KMT select (0.75) + exp (0.75)
+  // Lab 1e (3 pts)
   const v1e = parseNum(state.frq.f_1e_vol);
-  let p1e = (!isNaN(v1e) && Math.abs(v1e - 36) <= 0.8) ? 1.5 : 0;
-  if (state.frq.f_1e_kmt === "slower_in") p1e += 0.75;
+  let p1e = (!isNaN(v1e) && Math.abs(v1e - g1e.v2) <= 0.8) ? 1.5 : 0;
+  if (state.frq.f_1e_kmt === g1e.ansKey) p1e += 0.75;
   const exp1e = state.frq.f_1e_exp || "";
-  if (hasAny(exp1e, ["slow", "kinetic", "speed", "collision", "hit", "force", "pressure"])) p1e += 0.75;
-  addItem("Lab1e", "Lab 1(e) Gas Law & KMT", "KC1.3", p1e, 3, "T1 = 300 K, T2 = 240 K. V2 = 45.0 &times; (240/300) = 36.0 mL. Cooling slows particles so they hit inside walls less often/hard; outside air pushes piston inward.");
+  if (hasAny(exp1e, g1e.terms)) p1e += 0.75;
+  addItem("Lab1e", "Lab 1(e) Gas Law & KMT", "KC1.3", p1e, 3, g1e.explain);
 
-  // Lab 1f (2 pts): disagree (1) + exp (1)
+  // Lab 1f (2 pts)
   let p1f = state.frq.f_1f_eval === "disagree" ? 1 : 0;
   const exp1f = state.frq.f_1f_exp || "";
   if (hasAny(exp1f, ["constant", "same", "temperature", "kinetic", "potential", "attract", "bond", "imf"])) p1f += 1;
-  addItem("Lab1f", "Lab 1(f) Phase Change Eval", "KC1.2", p1f, 2, "Disagree: Temperature stays at 0&deg;C during freezing, so average kinetic energy (particle speed) stays constant while potential energy decreases as attractions pull molecules into a solid.");
+  addItem("Lab1f", "Lab 1(f) Phase Change Eval", "KC1.2", p1f, 2, c1f.explain);
 
-  // Lab 2a (3 pts): Lewis CS2=A, NF3=C, OF2=B
-  let p2a = (state.frq.f_2a_cs2 === "A" ? 1 : 0) + (state.frq.f_2a_nf3 === "C" ? 1 : 0) + (state.frq.f_2a_of2 === "B" ? 1 : 0);
-  addItem("Lab2a", "Lab 2(a) Lewis Structures", "KC2.2", p2a, 3, "CS2 = Option A (S=C=S, 2 LPs on each S); NF3 = Option C (1 LP on N, 3 single bonds, 3 LPs on each F); OF2 = Option B (2 LPs on O, 3 LPs on each F).");
+  // Lab 2a (3 pts)
+  const p2a = L2.mols.reduce((s, m) => s + (state.frq[m.fKey] === m.ansLetter ? 1 : 0), 0);
+  const exp2a = L2.mols.map(m => `${m.formulaHtml} = Option ${m.ansLetter}`).join(" | ");
+  addItem("Lab2a", "Lab 2(a) Lewis Structures", "KC2.2", p2a, 3, exp2a + ".");
 
-  // Lab 2b (3 pts): 6 dropdowns x 0.5
+  // Lab 2b (3 pts)
   let p2b = 0;
-  if (state.frq.f_2b_cs2_shape === "Linear") p2b += 0.5;
-  if (state.frq.f_2b_cs2_pol === "Nonpolar") p2b += 0.5;
-  if (state.frq.f_2b_nf3_shape === "Trigonal pyramidal") p2b += 0.5;
-  if (state.frq.f_2b_nf3_pol === "Polar") p2b += 0.5;
-  if (state.frq.f_2b_of2_shape === "Bent") p2b += 0.5;
-  if (state.frq.f_2b_of2_pol === "Polar") p2b += 0.5;
-  addItem("Lab2b", "Lab 2(b) VSEPR & Polarity", "KC2.2", p2b, 3, "CS2: Linear / Nonpolar | NF3: Trigonal pyramidal / Polar | OF2: Bent / Polar.");
+  L2.mols.forEach(m => {
+    if (state.frq[`f_2b_${m.key}_shape`] === m.shape) p2b += 0.5;
+    if (state.frq[`f_2b_${m.key}_pol`] === m.pol) p2b += 0.5;
+  });
+  const exp2b = L2.mols.map(m => `${m.formulaHtml}: ${m.shape} / ${m.pol}`).join(" | ");
+  addItem("Lab2b", "Lab 2(b) VSEPR & Polarity", "KC2.2", p2b, 3, exp2b + ".");
 
-  // Lab 2c (2 pts): symmetry explanation
+  // Lab 2c (2 pts)
   let p2c = state.frq.f_2c_core === "sym_cancel" ? 1 : 0;
   const exp2c = state.frq.f_2c_exp || "";
-  if (hasAny(exp2c, ["symmet", "cancel", "asymmet", "lone pair", "linear", "pyramidal"])) p2c += 1;
+  if (hasAny(exp2c, L2.part2c.expTerms)) p2c += 1;
   else if (exp2c.trim().length > 15) p2c += 0.5;
-  addItem("Lab2c", "Lab 2(c) Symmetry & Dipoles", "KC2.2", p2c, 2, "CS2 is symmetrical linear so opposite dipoles cancel; NF3 has a lone pair making it asymmetrical trigonal pyramidal so dipoles do not cancel.");
+  addItem("Lab2c", "Lab 2(c) Symmetry & Dipoles", "KC2.2", p2c, 2, L2.part2c.explain);
 
-  // Lab 2d (3 pts): IMFs (1) + claim (1) + exp (1)
+  // Lab 2d (3 pts)
+  const lk = L2.part2d.leftKey, rk = L2.part2d.rightKey;
   let p2d = 0;
-  if (state.frq.f_2d_prop_ldf && !state.frq.f_2d_prop_dd && !state.frq.f_2d_prop_hb) p2d += 0.5;
-  if (state.frq.f_2d_eth_ldf && state.frq.f_2d_eth_dd && state.frq.f_2d_eth_hb) p2d += 0.5;
-  else if (state.frq.f_2d_eth_hb) p2d += 0.25;
-  if (state.frq.f_2d_claim === "Ethanol") p2d += 1;
+  if (state.frq[`f_2d_${lk}_ldf`] && !state.frq[`f_2d_${lk}_dd`] && !state.frq[`f_2d_${lk}_hb`]) p2d += 0.5;
+  if (state.frq[`f_2d_${rk}_ldf`] && state.frq[`f_2d_${rk}_dd`] && state.frq[`f_2d_${rk}_hb`]) p2d += 0.5;
+  else if (state.frq[`f_2d_${rk}_hb`]) p2d += 0.25;
+  if (state.frq.f_2d_claim === L2.part2d.rightName) p2d += 1;
   const exp2d = state.frq.f_2d_exp || "";
   if (hasAny(exp2d, ["hydrogen", "h-bond", "strong", "energy", "heat", "imf"])) p2d += 1;
-  addItem("Lab2d", "Lab 2(d) IMFs & Boiling Point", "KC2.2", p2d, 3, "Propane: LDF only. Ethanol: LDF, Dipole-Dipole, Hydrogen Bonding. Ethanol has a higher boiling point because hydrogen bonds are much stronger and require more heat energy to separate molecules.");
+  addItem("Lab2d", "Lab 2(d) IMFs & Boiling Point", "KC2.2", p2d, 3, L2.part2d.explain);
 
-  // Lab 2e (3 pts): Hexane (1) + core (1) + exp (1)
-  let p2e = (state.frq.f_2e_layer === "Hexane" ? 1 : 0) + (state.frq.f_2e_why === "like_ldf" ? 1 : 0);
+  // Lab 2e (3 pts)
+  let p2e = (state.frq.f_2e_layer === L2.part2e.ansLayer ? 1 : 0) + (state.frq.f_2e_why === L2.part2e.ansWhy ? 1 : 0);
   const exp2e = state.frq.f_2e_exp || "";
-  if (hasAny(exp2e, ["nonpolar", "polar", "hydrogen", "ldf", "dispersion", "attract", "push", "exclude", "mix"])) p2e += 1;
-  addItem("Lab2e", "Lab 2(e) Solubility & IMFs", "KC2.2", p2e, 3, "Claim: Hexane (top layer). Nonpolar C10H8 mixes easily with nonpolar hexane via LDFs, whereas polar water attracts itself strongly with H-bonds and excludes C10H8.");
+  if (hasAny(exp2e, L2.part2e.expTerms)) p2e += 1;
+  addItem("Lab2e", "Lab 2(e) Solubility & IMFs", "KC2.2", p2e, 3, L2.part2e.explain);
 
-  // Lab 3a (4 pts): A=Metallic, B=Polar Covalent, C=Ionic, D=Nonpolar Covalent
-  let p3a = (state.frq.f_3a_A === "Metallic" ? 1 : 0) + (state.frq.f_3a_B === "Polar Covalent" ? 1 : 0) + (state.frq.f_3a_C === "Ionic" ? 1 : 0) + (state.frq.f_3a_D === "Nonpolar Covalent" ? 1 : 0);
-  addItem("Lab3a", "Lab 3(a) Mystery Solids ID", "KC2.3", p3a, 4, "A = Metallic | B = Polar Covalent | C = Ionic | D = Nonpolar Covalent.");
+  // Lab 3a (4 pts)
+  const p3a = L3.rows.reduce((s, r) => s + (state.frq[`f_3a_${r.id}`] === r.bond ? 1 : 0), 0);
+  const exp3a = L3.rows.map(r => `${r.id} = ${r.bond}`).join(" | ");
+  addItem("Lab3a", "Lab 3(a) Mystery Solids ID", "KC2.3", p3a, 4, exp3a + ".");
 
-  // Lab 3b (3 pts): ions_move (1.5) + exp (1.5)
+  // Lab 3b (3 pts)
   let p3b = state.frq.f_3b_core === "ions_move" ? 1.5 : 0;
   const exp3b = state.frq.f_3b_exp || "";
-  const citesData = hasAny(exp3b, ["770", "melting", "dissolve", "water", "brittle", "conduct"]);
+  const citesData = hasAny(exp3b, [L3.ionicMp, "melting", "dissolve", "water", "brittle", "conduct"]);
   const citesIons = hasAny(exp3b, ["ion", "move", "free", "fixed", "lattice", "locked", "charge"]);
   if (citesData && citesIons) p3b += 1.5;
   else if (citesData || citesIons) p3b += 0.75;
-  addItem("Lab3b", "Lab 3(b) Ionic Justification", "KC2.3", p3b, 3, "Solid C has high MP (770&deg;C), dissolves in water, and conducts in water but not as a solid. Solid ions are locked in place; dissolved ions move freely.");
+  addItem("Lab3b", "Lab 3(b) Ionic Justification", "KC2.3", p3b, 3,
+    `${L3.ionicSolid} has high MP (${L3.ionicMp}&deg;C), dissolves in water, and conducts in water but not as a solid. Solid ions are locked in place; dissolved ions move freely.`);
 
-  // Lab 3c (2 pts): Model B
-  let p3c = state.frq.f_3c_hyd === "B" ? 2 : 0;
-  addItem("Lab3c", "Lab 3(c) Ion Hydration Model", "KC2.3", p3c, 2, "Model B shows separated + and &minus; ions with water's oxygen facing the + ion and water's hydrogens facing the &minus; ion.");
+  // Lab 3c (2 pts)
+  const p3c = state.frq.f_3c_hyd === L3.hydAns ? 2 : 0;
+  addItem("Lab3c", "Lab 3(c) Ion Hydration Model", "KC2.3", p3c, 2,
+    `Model ${L3.hydAns} shows separated + and &minus; ions with water's oxygen facing the + ion and water's hydrogens facing the &minus; ion.`);
 
-  // Lab 3d (3 pts): charge (0.75+0.75) + radius (0.75+0.75)
+  // Lab 3d (3 pts)
   let p3d = (state.frq.f_3d_i === "charge" ? 0.75 : 0) + (state.frq.f_3d_ii === "radius" ? 0.75 : 0);
-  if (hasAny(state.frq.f_3d_i_exp, ["charge", "+2", "2+", "q", "strong"])) p3d += 0.75;
-  if (hasAny(state.frq.f_3d_ii_exp, ["small", "radius", "size", "distance", "r ", "close", "short"])) p3d += 0.75;
-  addItem("Lab3d", "Lab 3(d) Coulomb's Law", "KC2.3", p3d, 3, "(i) CaO has +2/&minus;2 charges vs +1/&minus;1 in KBr, creating stronger attraction. (ii) F&minus; is smaller than Br&minus;, so distance r is shorter and attraction is stronger.");
+  if (hasAny(state.frq.f_3d_i_exp, L3.coulomb.q1Terms)) p3d += 0.75;
+  if (hasAny(state.frq.f_3d_ii_exp, L3.coulomb.q2Terms)) p3d += 0.75;
+  addItem("Lab3d", "Lab 3(d) Coulomb's Law", "KC2.3", p3d, 3, `${L3.coulomb.q1Exp} ${L3.coulomb.q2Exp}`);
 
-  // Lab 3e (2 pts): dissolve_filter (0.5) + evaporate (0.5) + exp (1)
+  // Lab 3e (2 pts)
   let p3e = (state.frq.f_3e_s1 === "dissolve_filter" ? 0.5 : 0) + (state.frq.f_3e_s2 === "evaporate" ? 0.5 : 0);
   const exp3e = state.frq.f_3e_exp || "";
   if (hasAny(exp3e, ["water", "dissolve"]) && hasAny(exp3e, ["filter", "evap", "boil", "heat", "dry"])) p3e += 1;
-  addItem("Lab3e", "Lab 3(e) Physical Separation", "KC2.1", p3e, 2, "Step 1: Add water to dissolve Solid C and filter out insoluble Solid D (dry Solid D). Step 2: Evaporate water from the filtrate to recover dry Solid C.");
+  addItem("Lab3e", "Lab 3(e) Physical Separation", "KC2.1", p3e, 2,
+    `Step 1: Add water to dissolve ${L3.ionicSolid} and filter out insoluble ${L3.insolSolid} (dry ${L3.insolSolid}). Step 2: Evaporate water from the filtrate to recover dry ${L3.ionicSolid}.`);
 
   function addItem(id, label, kc, earned, max, explain) {
     earned = Math.round(earned * 100) / 100;
@@ -2473,10 +4066,11 @@ function submitDiagnosticMidterm() {
     window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
-  const mcDone = MC_QUESTIONS.filter(q => !!state.mc[q.id]).length;
+  const LAB_ITEMS = getLabItems();
+  const mcDone = ACTIVE_MC.filter(q => !!state.mc[q.id]).length;
   const frqDone = LAB_ITEMS.filter(it => it.check()).length;
-  if (mcDone + frqDone < MC_QUESTIONS.length + LAB_ITEMS.length) {
-    const ok = confirm(`You answered ${mcDone + frqDone} of ${MC_QUESTIONS.length + LAB_ITEMS.length} items. Submit now anyway?`);
+  if (mcDone + frqDone < ACTIVE_MC.length + LAB_ITEMS.length) {
+    const ok = confirm(`You answered ${mcDone + frqDone} of ${ACTIVE_MC.length + LAB_ITEMS.length} items. Submit now anyway?`);
     if (!ok) return;
   }
 
@@ -2495,13 +4089,20 @@ function renderReportAndFeedback(result) {
   const panel = document.getElementById("reportPanel");
   panel.classList.add("show");
   const mins = Math.max(1, Math.round(state.elapsedSec / 60));
-  const code = `CHEMMID-S${Math.round(result.totalEarned)}OF80-${simpleHash(state.studentName + "|" + result.totalEarned + "|" + state.elapsedSec)}`;
+  const attNum = state.attemptNumber || 1;
+  const vNum = (state.labVariant || 0) + 1;
+  const code = `CHEMMID-A${attNum}V${vNum}-S${Math.round(result.totalEarned)}OF80-${simpleHash(state.studentName + "|" + result.totalEarned + "|" + state.elapsedSec + "|" + state.attemptSeed)}`;
   state.verifyCode = code;
 
-  document.getElementById("reportHeadline").textContent = `${state.studentName} — Diagnostic Report`;
-  document.getElementById("reportSubline").textContent = `${state.studentSection} | Part 1 MC: ${result.mcEarned}/40 (${result.mcPct}%) | Part 2 Labs: ${result.frqEarned}/40 (${result.frqPct}%) | Time: ${mins} min`;
+  document.getElementById("reportHeadline").textContent = `${state.studentName} — Diagnostic Report (Attempt #${attNum})`;
+  document.getElementById("reportSubline").textContent = `${state.studentSection} | Part 1 MC: ${result.mcEarned}/40 (${result.mcPct}%) | Part 2 Labs: ${result.frqEarned}/40 (${result.frqPct}%) | Time: ${mins} min | Form V${vNum}`;
   document.getElementById("reportBigScore").textContent = `${result.totalEarned} / 80 (${result.totalPct}%)`;
   document.getElementById("reportVerifyCode").textContent = `Verification Code: ${code}`;
+
+  const hubBtn = document.getElementById("openReviewHubBtn");
+  if (hubBtn) {
+    hubBtn.href = `./preap_chem_midterm_review.html?student=${encodeURIComponent(state.studentName || "")}&section=${encodeURIComponent(state.studentSection || "")}`;
+  }
 
   // KC bars
   const barsHtml = Object.keys(KEY_CONCEPTS).map(k => {
@@ -2520,7 +4121,7 @@ function renderReportAndFeedback(result) {
     prioBox.style.background = "#fff1f2";
     prioBox.style.border = "1px solid #fda4af";
     prioBox.style.color = "#881337";
-    prioBox.innerHTML = `<strong>Priority Concepts to Review (&lt;75%):</strong> ${result.priorityConcepts.join(", ")}. Scroll down to inspect each missed question and explanation.`;
+    prioBox.innerHTML = `<strong>Priority Concepts to Review (&lt;75%):</strong> ${result.priorityConcepts.join(", ")}. Scroll down to inspect each missed question and explanation, or launch your Personalized Review Hub above.`;
   } else {
     prioBox.style.background = "#f0fdf4";
     prioBox.style.border = "1px solid #86efac";
@@ -2529,7 +4130,7 @@ function renderReportAndFeedback(result) {
   }
 
   // Per-item feedback & MC highlighting
-  MC_QUESTIONS.forEach(q => {
+  ACTIVE_MC.forEach(q => {
     const chosen = state.mc[q.id];
     ["A","B","C","D"].forEach(k => {
       const lbl = document.getElementById(`lbl-${q.id}-${k}`);
@@ -2555,6 +4156,8 @@ function renderReportAndFeedback(result) {
 function buildTrackerPayload() {
   const r = state.lastResult;
   const mins = Math.max(1, Math.round(state.elapsedSec / 60));
+  const attNum = state.attemptNumber || 1;
+  const vNum = (state.labVariant || 0) + 1;
   const flaggedList = Object.keys(state.flags).filter(k => state.flags[k]);
   const missedList = r.items.filter(it => it.earned < it.max).map(it => `${it.id}[${it.kc}:${it.earned}/${it.max}]`);
   const kcStr = Object.keys(KEY_CONCEPTS).map(k => `${k}: ${r.kcSummary[k].pct}%`).join(" | ");
@@ -2577,7 +4180,7 @@ function buildTrackerPayload() {
     paperScore: `${r.totalEarned} / 80 (${r.totalPct}%)`,
     status: statusText,
     verificationStamp: state.verifyCode,
-    completedSummary: `MC: ${r.mcEarned}/40 (${r.mcPct}%) | Lab FRQ: ${r.frqEarned}/40 (${r.frqPct}%) | Time: ${mins}m | Flagged: ${flaggedList.length}`,
+    completedSummary: `Attempt #${attNum} (Form V${vNum}) | MC: ${r.mcEarned}/40 (${r.mcPct}%) | Lab FRQ: ${r.frqEarned}/40 (${r.frqPct}%) | Time: ${mins}m | Flagged: ${flaggedList.length}`,
     mathSummary: kcStr,
     reflectionsSummary: `Missed: ${missedCompact} || Unsure: ${unsureCompact}`
   };
@@ -2622,9 +4225,7 @@ function copyReportSummary() {
 }
 
 function resetExamProgress() {
-  if (!confirm("Clear all saved answers and start fresh?")) return;
-  localStorage.removeItem(STORAGE_KEY);
-  location.reload();
+  startNewAttempt(false);
 }
 
 // =========================================================================
